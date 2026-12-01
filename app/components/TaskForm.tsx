@@ -1,15 +1,17 @@
 import { useState, useEffect, useRef } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { createTaskSchema } from '~/lib/schemas'
 import type { z } from 'zod'
-
-// Use z.input for the form type (before Zod transforms/defaults are applied)
-type TaskFormValues = z.input<typeof createTaskSchema>
+import { createTaskSchema } from '~/lib/schemas'
 import { createTask, updateTask } from '~/server/tasks'
 import { uploadScreenshot } from '~/server/screenshot'
 import { validateImageFile, prepareImage, ACCEPTED_EXTENSIONS } from '~/lib/image-utils'
-import { REQUEST_TYPE_LABELS, type RequestType } from '~/lib/constants'
+import {
+  REQUEST_TYPE_LABELS,
+  TASK_SOURCE_LABELS,
+  type RequestType,
+  type TaskSource,
+} from '~/lib/constants'
 import type { TaskWithStaff } from '~/components/TaskRow'
 import { ImageLightbox } from '~/components/ImageLightbox'
 import {
@@ -32,13 +34,27 @@ import {
 import { ImagePlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 
+// Use z.input for the form type (before Zod transforms/defaults are applied)
+type TaskFormValues = z.input<typeof createTaskSchema>
+
+export interface TaskFormCustomerOption {
+  id: string
+  name: string
+  phone: string | null
+}
+
 interface TaskFormProps {
   mode: 'create' | 'edit'
   task?: TaskWithStaff
   open: boolean
   onOpenChange: (open: boolean) => void
   onDelete?: (taskId: string) => void
+  onSuccess?: () => void
+  customers?: TaskFormCustomerOption[]
+  initialCustomer?: TaskFormCustomerOption
 }
+
+const AUTO_MATCH_VALUE = '__auto__'
 
 const emptyDefaults: TaskFormValues = {
   client_name: '',
@@ -46,31 +62,61 @@ const emptyDefaults: TaskFormValues = {
   service: '',
   preferred_datetime: null,
   notes: '',
+  summary: null,
   request_type: undefined as unknown as TaskFormValues['request_type'],
+  source: 'manual',
+  customer_id: null,
 }
 
-function getDefaults(task?: TaskWithStaff): TaskFormValues {
-  if (!task) return { ...emptyDefaults }
-  return {
-    client_name: task.client_name,
-    phone: task.phone,
-    service: task.service ?? '',
-    preferred_datetime: task.preferred_datetime,
-    notes: task.notes ?? '',
-    request_type: task.request_type,
+function getDefaults(
+  task?: TaskWithStaff,
+  initialCustomer?: TaskFormCustomerOption,
+): TaskFormValues {
+  if (task) {
+    return {
+      client_name: task.client_name,
+      phone: task.phone,
+      service: task.service ?? '',
+      preferred_datetime: task.preferred_datetime,
+      notes: task.notes ?? '',
+      summary: task.summary ?? null,
+      request_type: task.request_type,
+      source: task.source ?? 'manual',
+      customer_id: task.customer_id ?? null,
+    }
   }
+  if (initialCustomer) {
+    return {
+      ...emptyDefaults,
+      client_name: initialCustomer.name,
+      phone: initialCustomer.phone ?? '',
+      customer_id: initialCustomer.id,
+    }
+  }
+  return { ...emptyDefaults }
 }
 
-export function TaskForm({ mode, task, open, onOpenChange, onDelete }: TaskFormProps) {
+export function TaskForm({
+  mode,
+  task,
+  open,
+  onOpenChange,
+  onDelete,
+  onSuccess,
+  customers,
+  initialCustomer,
+}: TaskFormProps) {
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
     reset,
     control,
+    setValue,
+    getValues,
   } = useForm<TaskFormValues>({
     resolver: zodResolver(createTaskSchema),
-    defaultValues: getDefaults(task),
+    defaultValues: getDefaults(task, initialCustomer),
   })
 
   // Image attachment state
@@ -86,12 +132,12 @@ export function TaskForm({ mode, task, open, onOpenChange, onDelete }: TaskFormP
         reset(getDefaults(task))
         setImagePreviewUrl(task.screenshot_url ?? null)
       } else {
-        reset({ ...emptyDefaults })
+        reset(getDefaults(undefined, initialCustomer))
         setImagePreviewUrl(null)
       }
       setImageFile(null)
     }
-  }, [open, task, mode, reset])
+  }, [open, task, mode, initialCustomer, reset])
 
   function handleAttachImage() {
     fileInputRef.current?.click()
@@ -135,21 +181,30 @@ export function TaskForm({ mode, task, open, onOpenChange, onDelete }: TaskFormP
       screenshotUrl = task.screenshot_url
     }
 
+    const payload = {
+      ...data,
+      summary: data.summary?.trim() ? data.summary.trim() : null,
+      source: data.source ?? 'manual',
+      customer_id: data.customer_id || null,
+      screenshot_url: screenshotUrl,
+    }
+
     if (mode === 'create') {
-      await createTask({ data: { ...data, screenshot_url: screenshotUrl } })
+      await createTask({ data: payload })
     } else {
-      await updateTask({ data: { id: task!.id, ...data, screenshot_url: screenshotUrl } })
+      await updateTask({ data: { id: task!.id, ...payload } })
     }
     reset()
     setImageFile(null)
     setImagePreviewUrl(null)
     onOpenChange(false)
+    onSuccess?.()
   }
 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{mode === 'create' ? 'Create Task' : 'Edit Task'}</DialogTitle>
           </DialogHeader>
@@ -183,6 +238,52 @@ export function TaskForm({ mode, task, open, onOpenChange, onDelete }: TaskFormP
           )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+            {/* Optional Customer Link */}
+            {customers && customers.length > 0 && (
+              <div className="space-y-1.5">
+                <Label htmlFor="customer_id">Link Customer</Label>
+                <Controller
+                  name="customer_id"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      value={field.value ?? AUTO_MATCH_VALUE}
+                      onValueChange={(val) => {
+                        const selectedId = val === AUTO_MATCH_VALUE ? null : val
+                        field.onChange(selectedId)
+                        if (selectedId) {
+                          const found = customers.find((c) => c.id === selectedId)
+                          if (found) {
+                            if (!getValues('client_name')?.trim()) {
+                              setValue('client_name', found.name, { shouldValidate: true })
+                            }
+                            if (!getValues('phone')?.trim() && found.phone) {
+                              setValue('phone', found.phone, { shouldValidate: true })
+                            }
+                          }
+                        }
+                      }}
+                    >
+                      <SelectTrigger id="customer_id" className="w-full">
+                        <SelectValue placeholder="Auto-match by phone number" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={AUTO_MATCH_VALUE}>
+                          Auto-match by phone number
+                        </SelectItem>
+                        {customers.map((customer) => (
+                          <SelectItem key={customer.id} value={customer.id}>
+                            {customer.name}
+                            {customer.phone ? ` (${customer.phone})` : ''}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+            )}
+
             {/* Client Name */}
             <div className="space-y-1.5">
               <Label htmlFor="client_name">
@@ -220,47 +321,75 @@ export function TaskForm({ mode, task, open, onOpenChange, onDelete }: TaskFormP
               )}
             </div>
 
+            {/* Channel / Source & Request Type */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Channel / Source */}
+              <div className="space-y-1.5">
+                <Label htmlFor="source">Channel</Label>
+                <Controller
+                  name="source"
+                  control={control}
+                  render={({ field }) => (
+                    <Select value={field.value ?? 'manual'} onValueChange={field.onChange}>
+                      <SelectTrigger id="source" className="w-full">
+                        <SelectValue placeholder="Select channel" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.entries(TASK_SOURCE_LABELS) as [TaskSource, string][]).map(
+                          ([value, label]) => (
+                            <SelectItem key={value} value={value}>
+                              {label}
+                            </SelectItem>
+                          ),
+                        )}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+
+              {/* Request Type */}
+              <div className="space-y-1.5">
+                <Label htmlFor="request_type">
+                  Request Type
+                  <span className="text-destructive ml-1">*</span>
+                </Label>
+                <Controller
+                  name="request_type"
+                  control={control}
+                  render={({ field }) => (
+                    <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id="request_type"
+                        className="w-full"
+                        aria-describedby={errors.request_type ? 'request_type-error' : undefined}
+                      >
+                        <SelectValue placeholder="Select request type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.entries(REQUEST_TYPE_LABELS) as [RequestType, string][]).map(
+                          ([value, label]) => (
+                            <SelectItem key={value} value={value}>
+                              {label}
+                            </SelectItem>
+                          ),
+                        )}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                {errors.request_type && (
+                  <p id="request_type-error" className="text-destructive text-sm mt-1" role="alert">
+                    {errors.request_type.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
             {/* Service Requested */}
             <div className="space-y-1.5">
               <Label htmlFor="service">Service Requested</Label>
               <Input id="service" {...register('service')} />
-            </div>
-
-            {/* Request Type */}
-            <div className="space-y-1.5">
-              <Label htmlFor="request_type">
-                Request Type
-                <span className="text-destructive ml-1">*</span>
-              </Label>
-              <Controller
-                name="request_type"
-                control={control}
-                render={({ field }) => (
-                  <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                    <SelectTrigger
-                      id="request_type"
-                      className="w-full"
-                      aria-describedby={errors.request_type ? 'request_type-error' : undefined}
-                    >
-                      <SelectValue placeholder="Select request type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(Object.entries(REQUEST_TYPE_LABELS) as [RequestType, string][]).map(
-                        ([value, label]) => (
-                          <SelectItem key={value} value={value}>
-                            {label}
-                          </SelectItem>
-                        ),
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.request_type && (
-                <p id="request_type-error" className="text-destructive text-sm mt-1" role="alert">
-                  {errors.request_type.message}
-                </p>
-              )}
             </div>
 
             {/* Preferred Date/Time */}
@@ -270,6 +399,16 @@ export function TaskForm({ mode, task, open, onOpenChange, onDelete }: TaskFormP
                 id="preferred_datetime"
                 type="datetime-local"
                 {...register('preferred_datetime')}
+              />
+            </div>
+
+            {/* Summary */}
+            <div className="space-y-1.5">
+              <Label htmlFor="summary">Summary</Label>
+              <Input
+                id="summary"
+                placeholder="Short AI or staff summary..."
+                {...register('summary')}
               />
             </div>
 

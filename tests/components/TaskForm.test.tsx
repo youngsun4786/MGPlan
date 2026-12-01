@@ -140,10 +140,25 @@ describe('TaskForm component', () => {
     render(<TaskForm {...defaultProps} />)
     expect(screen.getByText('Client Name')).toBeInTheDocument()
     expect(screen.getByText('Phone Number')).toBeInTheDocument()
+    expect(screen.getByText('Channel')).toBeInTheDocument()
     expect(screen.getByText('Service Requested')).toBeInTheDocument()
     expect(screen.getByText('Request Type')).toBeInTheDocument()
     expect(screen.getByText('Preferred Date/Time')).toBeInTheDocument()
+    expect(screen.getByText('Summary')).toBeInTheDocument()
     expect(screen.getByText('Notes')).toBeInTheDocument()
+  })
+
+  it('includes Store Credit and Inquiry request types and customer linking dropdown when provided', () => {
+    render(
+      <TaskForm
+        {...defaultProps}
+        customers={[{ id: '550e8400-e29b-41d4-a716-446655440001', name: 'Mina Park', phone: '416-555-0199' }]}
+      />,
+    )
+    expect(screen.getByText('Link Customer')).toBeInTheDocument()
+    expect(screen.getAllByText('Store Credit')).toHaveLength(2)
+    expect(screen.getByText('Inquiry')).toBeInTheDocument()
+    expect(screen.getByText('Phone AI')).toBeInTheDocument()
   })
 
   it('renders Attach Photo button in create mode', () => {

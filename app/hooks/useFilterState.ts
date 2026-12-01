@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo } from 'react'
-import type { TaskStatus, RequestType } from '~/lib/constants'
+import type { TaskStatus, RequestType, TaskSource } from '~/lib/constants'
 import { DEFAULT_FILTERS, type FilterState } from '~/lib/filters'
 
 export function useFilterState() {
@@ -7,6 +7,7 @@ export function useFilterState() {
     ...DEFAULT_FILTERS,
     statuses: new Set(DEFAULT_FILTERS.statuses),
     requestTypes: new Set(DEFAULT_FILTERS.requestTypes),
+    sources: new Set(DEFAULT_FILTERS.sources),
   }))
 
   const toggleStatus = useCallback((status: TaskStatus) => {
@@ -30,6 +31,18 @@ export function useFilterState() {
         next.add(type)
       }
       return { ...prev, requestTypes: next }
+    })
+  }, [])
+
+  const toggleSource = useCallback((source: TaskSource) => {
+    setFilters((prev) => {
+      const next = new Set(prev.sources)
+      if (next.has(source)) {
+        next.delete(source)
+      } else {
+        next.add(source)
+      }
+      return { ...prev, sources: next }
     })
   }, [])
 
@@ -57,6 +70,7 @@ export function useFilterState() {
       ...DEFAULT_FILTERS,
       statuses: new Set(),
       requestTypes: new Set(),
+      sources: new Set(),
     })
   }, [])
 
@@ -64,6 +78,7 @@ export function useFilterState() {
     () =>
       filters.statuses.size > 0 ||
       filters.requestTypes.size > 0 ||
+      filters.sources.size > 0 ||
       filters.dateFrom !== null ||
       filters.dateTo !== null ||
       filters.search !== '',
@@ -74,6 +89,7 @@ export function useFilterState() {
     filters,
     toggleStatus,
     toggleRequestType,
+    toggleSource,
     setDateFrom,
     setDateTo,
     setSearch,

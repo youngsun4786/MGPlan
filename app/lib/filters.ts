@@ -1,9 +1,10 @@
 import type { TaskWithStaff } from '~/components/TaskRow'
-import type { TaskStatus, RequestType } from '~/lib/constants'
+import type { TaskStatus, RequestType, TaskSource } from '~/lib/constants'
 
 export interface FilterState {
   statuses: Set<TaskStatus>
   requestTypes: Set<RequestType>
+  sources: Set<TaskSource>
   dateFrom: string | null
   dateTo: string | null
   search: string
@@ -13,6 +14,7 @@ export interface FilterState {
 export const DEFAULT_FILTERS: FilterState = {
   statuses: new Set(),
   requestTypes: new Set(),
+  sources: new Set(),
   dateFrom: null,
   dateTo: null,
   search: '',
@@ -35,6 +37,11 @@ export function applyFilters(
     result = result.filter((t) => filters.requestTypes.has(t.request_type))
   }
 
+  // Channel / Source filter (empty = show all)
+  if (filters.sources && filters.sources.size > 0) {
+    result = result.filter((t) => filters.sources.has(t.source))
+  }
+
   // FILT-03: Date range filter with UTC boundaries
   if (filters.dateFrom) {
     const fromUTC = filters.dateFrom + 'T00:00:00.000Z'
@@ -47,13 +54,14 @@ export function applyFilters(
     result = result.filter((t) => t.created_at < toUTC)
   }
 
-  // FILT-04: Search filter (case-insensitive on client_name or phone)
+  // FILT-04: Search filter (case-insensitive on client_name, phone, or summary)
   if (filters.search.trim()) {
     const query = filters.search.toLowerCase()
     result = result.filter(
       (t) =>
         t.client_name.toLowerCase().includes(query) ||
-        t.phone.toLowerCase().includes(query),
+        t.phone.toLowerCase().includes(query) ||
+        (t.summary ? t.summary.toLowerCase().includes(query) : false),
     )
   }
 

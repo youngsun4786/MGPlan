@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { getRequest } from '@tanstack/react-start/server'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { getSupabaseServerClient } from '~/lib/supabase.server'
 import {
   createTaskSchema,
@@ -8,16 +9,25 @@ import {
   updateTaskStatusSchema,
   deleteTaskSchema,
 } from '~/lib/schemas'
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '~/lib/database.types'
+import { findOrCreateCustomerByPhone } from '~/server/customers'
+
+const TASK_SELECT_COLUMNS =
+  'id, client_name, phone, service, preferred_datetime, notes, summary, request_type, source, customer_id, call_record_id, status, created_by, last_updated_by, created_at, updated_at, screenshot_url'
 
 // Ensure staff record exists for the authenticated user (handles Dashboard-created users)
 async function ensureStaffRecord(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   user: { id: string; email?: string; user_metadata?: { display_name?: string } },
 ) {
-  const { data: existing } = await supabase.from('staff').select('id').eq('id', user.id).single()
+  const { data: existing } = await supabase
+    .from('staff')
+    .select('id')
+    .eq('id', user.id)
+    .single()
   if (!existing) {
-    const displayName = user.user_metadata?.display_name || user.email?.split('@')[0] || 'User'
+    const displayName =
+      user.user_metadata?.display_name || user.email?.split('@')[0] || 'User'
     await supabase.from('staff').upsert({
       id: user.id,
       email: user.email ?? '',
@@ -39,21 +49,15 @@ export const fetchTasks = createServerFn({ method: 'GET' }).handler(async () => 
   const { data, error } = await supabase
     .from('tasks')
     .select(
-      'id, client_name, phone, service, preferred_datetime, notes, summary, request_type, source, customer_id, call_record_id, status, created_by, last_updated_by, created_at, updated_at, screenshot_url, staff!tasks_last_updated_by_fkey(display_name)',
+      `${TASK_SELECT_COLUMNS}, staff!tasks_last_updated_by_fkey(display_name), customer:customers!tasks_customer_id_fkey(id, name)`,
     )
     .order('created_at', { ascending: true })
 
-  console.log(
-    '[tasks] fetchTasks result:',
-    data?.length ?? 0,
-    'tasks',
-    error ? `error=${error.message}` : 'no error',
-  )
   if (error) throw new Error(error.message)
   return data ?? []
 })
 
-// Create a new task (TASK-01)
+// Create a new task (TASK-01) with automatic customer matching/linking by normalized phone
 export const createTask = createServerFn({ method: 'POST' })
   .inputValidator(zodValidator(createTaskSchema))
   .handler(async ({ data }) => {
@@ -67,6 +71,14 @@ export const createTask = createServerFn({ method: 'POST' })
 
     await ensureStaffRecord(supabase, user)
 
+    const resolvedCustomerId =
+      data.customer_id ??
+      (await findOrCreateCustomerByPhone(supabase, {
+        name: data.client_name,
+        phone: data.phone,
+        createdBy: user.id,
+      }))
+
     const { data: task, error } = await supabase
       .from('tasks')
       .insert({
@@ -75,14 +87,15 @@ export const createTask = createServerFn({ method: 'POST' })
         service: data.service || null,
         preferred_datetime: data.preferred_datetime || null,
         notes: data.notes || null,
+        summary: data.summary || null,
         request_type: data.request_type,
+        source: data.source ?? 'manual',
+        customer_id: resolvedCustomerId,
         screenshot_url: data.screenshot_url || null,
         created_by: user.id,
         last_updated_by: user.id,
       })
-      .select(
-        'id, client_name, phone, service, preferred_datetime, notes, request_type, status, created_by, last_updated_by, created_at, updated_at, screenshot_url',
-      )
+      .select(TASK_SELECT_COLUMNS)
       .single()
 
     if (error) throw new Error(error.message)
@@ -101,14 +114,34 @@ export const updateTask = createServerFn({ method: 'POST' })
     } = await supabase.auth.getUser()
     if (!user) throw new Error('Unauthorized')
 
-    const { id, ...updates } = data
+    await ensureStaffRecord(supabase, user)
+
+    const { id, ...fields } = data
+    const updates: Database['public']['Tables']['tasks']['Update'] = {
+      last_updated_by: user.id,
+    }
+
+    if (fields.client_name !== undefined) updates.client_name = fields.client_name
+    if (fields.phone !== undefined) updates.phone = fields.phone
+    if (fields.service !== undefined) updates.service = fields.service || null
+    if (fields.preferred_datetime !== undefined) {
+      updates.preferred_datetime = fields.preferred_datetime || null
+    }
+    if (fields.notes !== undefined) updates.notes = fields.notes || null
+    if (fields.summary !== undefined) updates.summary = fields.summary || null
+    if (fields.request_type !== undefined) updates.request_type = fields.request_type
+    if (fields.source !== undefined) updates.source = fields.source
+    if (fields.customer_id !== undefined) updates.customer_id = fields.customer_id
+    if (fields.status !== undefined) updates.status = fields.status
+    if (fields.screenshot_url !== undefined) {
+      updates.screenshot_url = fields.screenshot_url || null
+    }
+
     const { data: task, error } = await supabase
       .from('tasks')
-      .update({ ...updates, last_updated_by: user.id })
+      .update(updates)
       .eq('id', id)
-      .select(
-        'id, client_name, phone, service, preferred_datetime, notes, request_type, status, created_by, last_updated_by, created_at, updated_at, screenshot_url',
-      )
+      .select(TASK_SELECT_COLUMNS)
       .single()
 
     if (error) throw new Error(error.message)
@@ -126,6 +159,8 @@ export const updateTaskStatus = createServerFn({ method: 'POST' })
       data: { user },
     } = await supabase.auth.getUser()
     if (!user) throw new Error('Unauthorized')
+
+    await ensureStaffRecord(supabase, user)
 
     const { data: task, error } = await supabase
       .from('tasks')
