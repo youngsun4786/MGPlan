@@ -195,4 +195,36 @@ describe('applyFilters', () => {
       expect(result[3].id).toBe('1') // Jan 10
     })
   })
+
+  describe('channel source filter and summary search', () => {
+    const channelTasks: TaskWithStaff[] = [
+      mockTask({ id: 'c1', client_name: 'Mina Park', source: 'phone_ai', summary: 'Deep tissue Friday 4pm' }),
+      mockTask({ id: 'c2', client_name: 'Alex Kim', source: 'kakaotalk', summary: 'Reschedule to Sunday' }),
+      mockTask({ id: 'c3', client_name: 'Sam Lee', source: 'store_credit', summary: 'Add $100 CAD credit' }),
+      mockTask({ id: 'c4', client_name: 'Chris Cho', source: 'manual', summary: null }),
+    ]
+
+    it('filters by a single channel source', () => {
+      const filters: FilterState = { ...DEFAULT_FILTERS, sources: new Set(['phone_ai'] as const) }
+      const result = applyFilters(channelTasks, filters)
+      expect(result).toHaveLength(1)
+      expect(result[0].id).toBe('c1')
+    })
+
+    it('filters by multiple channel sources', () => {
+      const filters: FilterState = {
+        ...DEFAULT_FILTERS,
+        sources: new Set(['phone_ai', 'store_credit'] as const),
+      }
+      const result = applyFilters(channelTasks, filters)
+      expect(result).toHaveLength(2)
+    })
+
+    it('matches AI summary text during search', () => {
+      const filters: FilterState = { ...DEFAULT_FILTERS, search: 'deep tissue' }
+      const result = applyFilters(channelTasks, filters)
+      expect(result).toHaveLength(1)
+      expect(result[0].id).toBe('c1')
+    })
+  })
 })

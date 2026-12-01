@@ -67,4 +67,34 @@ describe('TaskRow component', () => {
     expect(onEdit).not.toHaveBeenCalled()
     expect(onStatusChange).toHaveBeenCalled()
   })
+
+  it('renders channel source badge, AI summary snippet, customer link, and AI Phone Agent fallback', () => {
+    const onEdit = vi.fn()
+    const aiTask = {
+      ...mockTask,
+      source: 'phone_ai' as const,
+      summary: 'Caller requested a 90-minute deep tissue massage on Friday.',
+      customer_id: '550e8400-e29b-41d4-a716-446655440001',
+      last_updated_by: null,
+      staff: null,
+      customer: { id: '550e8400-e29b-41d4-a716-446655440001', name: 'Mina Park' },
+    }
+    render(<TaskRow task={aiTask} onStatusChange={vi.fn()} onEdit={onEdit} />)
+
+    expect(screen.getByTestId('task-source-badge')).toHaveTextContent('Phone AI')
+    expect(
+      screen.getByText('Caller requested a 90-minute deep tissue massage on Friday.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/AI Phone Agent ·/)).toBeInTheDocument()
+
+    const customerLink = screen.getByRole('link', {
+      name: /View customer profile for Mina Park/i,
+    })
+    expect(customerLink).toHaveAttribute(
+      'href',
+      '/customers/550e8400-e29b-41d4-a716-446655440001',
+    )
+    fireEvent.click(customerLink)
+    expect(onEdit).not.toHaveBeenCalled()
+  })
 })

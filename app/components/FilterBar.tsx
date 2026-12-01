@@ -4,8 +4,10 @@ import { BELOW_HEADER_TOP_CLASS } from '~/lib/layout'
 import {
   TASK_STATUS_LABELS,
   REQUEST_TYPE_LABELS,
+  TASK_SOURCE_LABELS,
   type TaskStatus,
   type RequestType,
+  type TaskSource,
 } from '~/lib/constants'
 import type { FilterState } from '~/lib/filters'
 
@@ -13,6 +15,7 @@ interface FilterBarProps {
   filters: FilterState
   toggleStatus: (status: TaskStatus) => void
   toggleRequestType: (type: RequestType) => void
+  toggleSource?: (source: TaskSource) => void
   setDateFrom: (date: string | null) => void
   setDateTo: (date: string | null) => void
   setSearch: (query: string) => void
@@ -36,10 +39,20 @@ const STATUS_COLORS: Record<TaskStatus, { active: string; inactive: string }> = 
   },
 }
 
+const SOURCE_ACTIVE_COLORS: Record<TaskSource, string> = {
+  phone_ai: 'bg-primary/20 text-primary border-primary/40',
+  kakaotalk: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+  store_credit: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+  walk_in: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+  manual: 'bg-foreground text-background border-foreground',
+  other: 'bg-foreground text-background border-foreground',
+}
+
 export function FilterBar({
   filters,
   toggleStatus,
   toggleRequestType,
+  toggleSource,
   setDateFrom,
   setDateTo,
   setSearch,
@@ -50,7 +63,13 @@ export function FilterBar({
   const sortLabel = filters.sortDirection === 'asc' ? 'Oldest first' : 'Newest first'
 
   return (
-    <div className={cn('sticky', BELOW_HEADER_TOP_CLASS, 'z-[5] glass border-b border-border/30')}>
+    <div
+      className={cn(
+        'sticky',
+        BELOW_HEADER_TOP_CLASS,
+        'md:top-0 z-[5] glass border-b border-border/30',
+      )}
+    >
       <div className="max-w-[960px] mx-auto px-4 py-3 space-y-2.5">
         {/* Search bar */}
         <div className="relative">
@@ -59,14 +78,14 @@ export function FilterBar({
             type="text"
             value={filters.search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name or phone..."
+            placeholder="Search name, phone, or summary..."
             aria-label="Search by client name or phone"
             className="w-full text-base pl-9 pr-3 py-2.5 rounded-xl bg-secondary/50 border border-border/30 text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/30 transition-all"
           />
         </div>
 
         {/* Status chips + sort + clear */}
-        <div className="flex items-center gap-3 rounded-lg bg-secondary/20 px-2.5 py-2">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-secondary/20 px-2.5 py-2">
           <div role="group" aria-label="Filter by status" className="flex items-center gap-2">
             {(Object.keys(TASK_STATUS_LABELS) as TaskStatus[]).map((status) => {
               const isActive = filters.statuses.has(status)
@@ -111,6 +130,40 @@ export function FilterBar({
             </button>
           )}
         </div>
+
+        {/* Channel / Source chips */}
+        {toggleSource && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-secondary/20 px-2.5 py-2">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground/60 pr-1">
+              Channel
+            </span>
+            <div
+              role="group"
+              aria-label="Filter by channel"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {(Object.keys(TASK_SOURCE_LABELS) as TaskSource[]).map((source) => {
+                const isActive = filters.sources?.has(source) ?? false
+                return (
+                  <button
+                    key={source}
+                    type="button"
+                    className={cn(
+                      'px-2.5 py-1 rounded-md text-xs font-medium border transition-all',
+                      isActive
+                        ? SOURCE_ACTIVE_COLORS[source]
+                        : 'bg-transparent text-muted-foreground/70 border-border/30 hover:border-border/60',
+                    )}
+                    aria-pressed={isActive}
+                    onClick={() => toggleSource(source)}
+                  >
+                    {TASK_SOURCE_LABELS[source]}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Request type + Date range */}
         <div className="flex flex-wrap items-center gap-2 rounded-lg bg-secondary/20 px-2.5 py-2">
