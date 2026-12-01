@@ -25,7 +25,16 @@ export function Header({
   return (
     <header className="sticky top-0 z-10 bg-sidebar border-b border-border">
       <div className="h-14 flex items-center justify-between px-4 max-w-[960px] mx-auto w-full">
-        <div className="flex items-baseline gap-2">
+        <div className="flex items-center gap-2">
+          <img
+            src="/maison-logo.png"
+            alt=""
+            aria-hidden="true"
+            width={24}
+            height={24}
+            decoding="async"
+            className="h-6 w-6 shrink-0 object-contain"
+          />
           <h1 className="text-base font-semibold tracking-tight text-foreground">Maison</h1>
           <span className="text-xs text-muted-foreground">Studio Desk</span>
         </div>

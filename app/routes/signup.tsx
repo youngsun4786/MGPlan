@@ -86,10 +86,21 @@ function SignupPage() {
   return (
     <div className="min-h-screen bg-sidebar flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-[420px] bg-card border border-border rounded-md p-8">
-        <div className="flex items-baseline justify-between pb-6 border-b border-border">
-          <span className="text-lg font-semibold tracking-tight text-foreground">
-            Maison
-          </span>
+        <div className="flex items-center justify-between pb-6 border-b border-border">
+          <div className="flex items-center gap-2">
+            <img
+              src="/maison-logo.png"
+              alt=""
+              aria-hidden="true"
+              width={26}
+              height={26}
+              decoding="async"
+              className="h-6.5 w-6.5 shrink-0 object-contain"
+            />
+            <span className="text-lg font-semibold tracking-tight text-foreground">
+              Maison
+            </span>
+          </div>
           <span className="text-xs text-muted-foreground">Studio Desk</span>
         </div>
 

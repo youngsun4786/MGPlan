@@ -111,9 +111,18 @@ export function AppShell({ user, children }: AppShellProps) {
         <div className="h-16 px-4 flex items-center justify-between border-b border-sidebar-border">
           <Link
             to="/"
-            className="text-base font-semibold tracking-tight text-sidebar-foreground"
+            className="flex items-center gap-2 text-base font-semibold tracking-tight text-sidebar-foreground"
           >
-            Maison
+            <img
+              src="/maison-logo.png"
+              alt=""
+              aria-hidden="true"
+              width={24}
+              height={24}
+              decoding="async"
+              className="h-6 w-6 shrink-0 object-contain"
+            />
+            <span>Maison</span>
           </Link>
           <span className="text-[11px] font-medium text-muted-foreground">
             Studio Desk
@@ -175,7 +184,16 @@ export function AppShell({ user, children }: AppShellProps) {
         {/* Mobile top header */}
         <header className="md:hidden sticky top-0 z-20 bg-sidebar border-b border-border">
           <div className="h-14 flex items-center justify-between px-4">
-            <Link to="/" className="flex items-baseline gap-2">
+            <Link to="/" className="flex items-center gap-2">
+              <img
+                src="/maison-logo.png"
+                alt=""
+                aria-hidden="true"
+                width={24}
+                height={24}
+                decoding="async"
+                className="h-6 w-6 shrink-0 object-contain"
+              />
               <span className="text-base font-semibold tracking-tight text-foreground">
                 Maison
               </span>

@@ -17,6 +17,11 @@ export const Route = createRootRoute({
         href: appCss,
       },
       {
+        rel: 'icon',
+        type: 'image/png',
+        href: '/maison-logo.png',
+      },
+      {
         rel: 'apple-touch-icon',
         href: '/apple-touch-icon.png',
       },
