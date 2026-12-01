@@ -33,7 +33,6 @@ import {
   type StoreCreditsKpiStats,
 } from '~/server/credits'
 import { Button } from '~/components/ui/button'
-import { Input } from '~/components/ui/input'
 import { NewCreditRequestDialog } from '~/components/credits/NewCreditRequestDialog'
 import {
   CreditTransactionDialog,
@@ -70,11 +69,16 @@ const STATUS_FILTER_OPTIONS: Array<{ value: StatusFilterValue; label: string }> 
 ]
 
 const STATUS_BADGE_CLASS: Record<StoreCreditStatus, string> = {
-  requested: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  onboarding: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-  active: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  paused: 'bg-secondary text-muted-foreground border-border',
-  depleted: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  requested:
+    'bg-[var(--state-open-bg)] text-[var(--state-open)] border-[var(--state-open-border)]',
+  onboarding:
+    'bg-[var(--state-progress-bg)] text-[var(--state-progress)] border-[var(--state-progress-border)]',
+  active:
+    'bg-[var(--state-success-bg)] text-[var(--state-success)] border-[var(--state-success-border)]',
+  paused:
+    'bg-[var(--state-done-bg)] text-[var(--state-done)] border-[var(--state-done-border)]',
+  depleted:
+    'bg-[var(--state-danger-bg)] text-[var(--state-danger)] border-[var(--state-danger-border)]',
 }
 
 const WALLET_INTEGRATION_NOTICE_MESSAGES: ProcessableMessage[] = [
@@ -188,7 +192,6 @@ export function StoreCreditsView({
   const [searchQuery, setSearchQuery] = useState('')
   const [viewMode, setViewMode] = useState<ViewMode>('cards')
 
-  // Dialog & Drawer states
   const [newRequestOpen, setNewRequestOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [txDialogOpen, setTxDialogOpen] = useState(false)
@@ -224,7 +227,6 @@ export function StoreCreditsView({
     setLedgerRefreshKey((k) => k + 1)
   }, [onRefresh])
 
-  // Realtime subscription to store_credit_accounts changes
   useEffect(() => {
     if (!enableRealtime) return
 
@@ -249,7 +251,6 @@ export function StoreCreditsView({
   }, [enableRealtime, refreshAll])
 
   const kpis = useMemo(() => computeStoreCreditsKpis(accounts), [accounts])
-
   const kpiMessages = useMemo(() => buildStoreCreditsKpiSurface(kpis), [kpis])
 
   const statusCounts = useMemo(() => {
@@ -355,81 +356,51 @@ export function StoreCreditsView({
   }
 
   return (
-    <main className="max-w-[1160px] mx-auto w-full px-4 py-6 pb-24 space-y-5">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Store Credits
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Track CAD store credit requests, execute atomic balance transactions, and
-            migrate Google Sheets rows.
-          </p>
-        </div>
+    <main className="flex flex-col min-h-full">
+      {/* 64px header */}
+      <header className="h-16 px-5 lg:px-8 border-b border-border bg-background flex items-center justify-between gap-4">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          Store Credits
+        </h1>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <Button
             type="button"
             variant="outline"
             onClick={() => setImportOpen(true)}
-            className="min-h-[38px] rounded-xl gap-1.5"
+            className="h-9 rounded-md px-3 gap-1.5 text-sm font-medium cursor-pointer"
           >
-            <FileSpreadsheet className="h-4 w-4 text-primary" />
+            <FileSpreadsheet className="h-4 w-4 text-muted-foreground" />
             <span>Import Google Sheet / CSV</span>
           </Button>
           <Button
             type="button"
             onClick={() => setNewRequestOpen(true)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 min-h-[38px] rounded-xl px-3.5 gap-1.5 font-medium glow-accent"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3.5 gap-1.5 text-sm font-medium cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>New Credit Request</span>
           </Button>
         </div>
-      </div>
+      </header>
 
-      {/* A2UI v1.0 KPI Strip */}
+      {/* Flush A2UI v1.0 KPI Strip */}
       <section aria-label="Store credit summary metrics">
         <MaisonA2uiSurface messages={kpiMessages} onAction={handleKpiAction} />
       </section>
 
-      {/* Filter Bar + Search + View Toggle */}
-      <section className="glass-card rounded-2xl p-3.5 border border-border/60 space-y-3">
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter by status">
-          {STATUS_FILTER_OPTIONS.map((opt) => {
-            const active = statusFilter === opt.value
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setStatusFilter(opt.value)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-primary/15 text-primary border-primary/40'
-                    : 'bg-secondary/40 text-muted-foreground border-transparent hover:text-foreground hover:bg-secondary/70'
-                }`}
-              >
-                <span>{opt.label}</span>
-                <span className="tabular-nums opacity-75">
-                  {statusCounts[opt.value]}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div className="relative flex-1">
-            <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <Input
+      {/* Compact Filter Bar + Search + View Mode */}
+      <section className="px-5 lg:px-8 py-3 border-b border-border bg-background space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 min-w-[200px] max-w-[340px]">
+            <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
               aria-label="Search store credit accounts"
-              placeholder="Search customer name, phone, sheet row ID, or notes..."
+              placeholder="Search customer, phone, sheet row, or notes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-8"
+              className="w-full h-8.5 text-sm pl-8.5 pr-8 rounded-md bg-card border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
             />
             {searchQuery && (
               <button
@@ -444,7 +415,36 @@ export function StoreCreditsView({
           </div>
 
           <div
-            className="inline-flex items-center rounded-xl bg-secondary/50 p-1 border border-border/50 self-end sm:self-auto"
+            className="inline-flex flex-wrap rounded-md border border-input bg-card divide-x divide-border overflow-hidden"
+            role="tablist"
+            aria-label="Filter by status"
+          >
+            {STATUS_FILTER_OPTIONS.map((opt) => {
+              const active = statusFilter === opt.value
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setStatusFilter(opt.value)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 h-8.5 text-xs font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-foreground text-background'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  <span className="tabular-nums opacity-75">
+                    {statusCounts[opt.value]}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div
+            className="inline-flex rounded-md border border-input bg-card divide-x divide-border overflow-hidden ml-auto"
             role="group"
             aria-label="View mode"
           >
@@ -452,9 +452,9 @@ export function StoreCreditsView({
               type="button"
               onClick={() => setViewMode('cards')}
               aria-pressed={viewMode === 'cards'}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 h-8.5 text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === 'cards'
-                  ? 'bg-primary text-primary-foreground'
+                  ? 'bg-foreground text-background'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -465,9 +465,9 @@ export function StoreCreditsView({
               type="button"
               onClick={() => setViewMode('table')}
               aria-pressed={viewMode === 'table'}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 h-8.5 text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === 'table'
-                  ? 'bg-primary text-primary-foreground'
+                  ? 'bg-foreground text-background'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -480,16 +480,16 @@ export function StoreCreditsView({
 
       {/* Accounts Listing */}
       {filteredAccounts.length === 0 ? (
-        <div className="glass-card rounded-2xl border border-border/60 py-16 px-4 text-center space-y-2">
-          <div className="h-12 w-12 rounded-2xl bg-secondary/60 flex items-center justify-center mx-auto mb-3">
-            <Wallet className="h-6 w-6 text-muted-foreground/50" />
+        <div className="py-20 px-4 text-center space-y-2">
+          <div className="h-11 w-11 rounded-md border border-border bg-card flex items-center justify-center mx-auto mb-3">
+            <Wallet className="h-5 w-5 text-muted-foreground" />
           </div>
-          <h2 className="font-heading text-lg font-semibold text-foreground/80">
+          <h2 className="text-base font-semibold text-foreground">
             {accounts.length === 0
               ? 'No CAD store credit accounts yet'
               : 'No matching store credit accounts'}
           </h2>
-          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+          <p className="text-sm text-muted-foreground max-w-sm mx-auto">
             {accounts.length === 0
               ? 'Create a new credit request or import existing customer balances from Google Sheets.'
               : 'Try switching the status filter or clearing your search query.'}
@@ -501,7 +501,7 @@ export function StoreCreditsView({
                 setStatusFilter('all')
                 setSearchQuery('')
               }}
-              className="mt-2 text-xs font-medium text-primary hover:text-primary/80 cursor-pointer"
+              className="mt-2 text-sm font-medium text-primary hover:underline cursor-pointer"
             >
               Reset filters
             </button>
@@ -510,10 +510,10 @@ export function StoreCreditsView({
       ) : viewMode === 'cards' ? (
         <section
           aria-label="Store credit accounts grid"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"
+          className="px-5 lg:px-8 py-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
         >
           {filteredAccounts.map((account) => (
-            <div key={account.id} className="card-elevated rounded-xl">
+            <div key={account.id}>
               <CreditAccountA2uiCard
                 account={account}
                 onAction={handleAccountCardAction}
@@ -524,71 +524,76 @@ export function StoreCreditsView({
       ) : (
         <section
           aria-label="Store credit accounts table"
-          className="glass-card rounded-2xl border border-border/60 overflow-x-auto"
+          className="w-full overflow-x-auto bg-card border-b border-border"
         >
           <table className="w-full text-left text-xs">
-            <thead className="bg-secondary/50 text-muted-foreground border-b border-border/60">
+            <thead className="bg-[var(--surface-subtle)] text-muted-foreground border-b border-border">
               <tr>
-                <th className="px-4 py-2.5 font-medium">Customer</th>
+                <th className="px-5 lg:px-8 py-2.5 font-medium">Customer</th>
                 <th className="px-4 py-2.5 font-medium">Status</th>
                 <th className="px-4 py-2.5 font-medium text-right">
                   Balance (CAD)
                 </th>
                 <th className="px-4 py-2.5 font-medium">Notes / Source</th>
-                <th className="px-4 py-2.5 font-medium text-right">Actions</th>
+                <th className="px-5 lg:px-8 py-2.5 font-medium text-right">
+                  Actions
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/40">
+            <tbody className="divide-y divide-border">
               {filteredAccounts.map((acc) => (
-                <tr key={acc.id} className="hover:bg-secondary/20 transition-colors">
-                  <td className="px-4 py-3">
+                <tr
+                  key={acc.id}
+                  className="bg-card even:bg-[var(--surface-row-alt)] hover:bg-[var(--surface-subtle)] transition-colors"
+                >
+                  <td className="px-5 lg:px-8 py-3.5">
                     <div className="font-semibold text-sm text-foreground">
                       {acc.customer?.name ?? 'Unknown Customer'}
                     </div>
-                    <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-2 mt-0.5">
+                    <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-2 mt-0.5">
                       {acc.customer?.phone && (
                         <span className="tabular-nums">
                           {formatPhone(acc.customer.phone)}
                         </span>
                       )}
                       {acc.customer?.identity_key && (
-                        <span className="font-mono text-[10px] opacity-80">
+                        <span className="font-mono text-[11px]">
                           {acc.customer.identity_key}
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3.5">
                     <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${STATUS_BADGE_CLASS[acc.status]}`}
+                      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASS[acc.status]}`}
                     >
                       {STORE_CREDIT_STATUS_LABELS[acc.status]}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="font-heading text-sm font-bold text-primary tabular-nums">
+                  <td className="px-4 py-3.5 text-right">
+                    <div className="text-sm font-semibold text-foreground tabular-nums">
                       {formatCad(acc.balance_cents, { showCode: true })}
                     </div>
-                    <div className="text-[10px] text-muted-foreground font-mono">
+                    <div className="text-[11px] text-muted-foreground font-mono">
                       v{acc.version}
                     </div>
                   </td>
-                  <td className="px-4 py-3 max-w-[240px]">
+                  <td className="px-4 py-3.5 max-w-[260px]">
                     <div className="truncate text-muted-foreground">
                       {acc.notes || '—'}
                     </div>
                     {acc.external_sheet_row_id && (
-                      <div className="text-[10px] text-primary/80 font-mono truncate">
+                      <div className="text-[11px] text-primary font-mono truncate">
                         Sheet: {acc.external_sheet_row_id}
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <td className="px-5 lg:px-8 py-3.5 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => openTransactionForAccount(acc, 'credit_add')}
-                        className="rounded-lg bg-primary/15 hover:bg-primary/25 text-primary px-2 py-1 text-xs font-medium cursor-pointer"
+                        className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground px-2.5 py-1 text-xs font-medium cursor-pointer"
                       >
                         + Add
                       </button>
@@ -597,14 +602,14 @@ export function StoreCreditsView({
                         onClick={() =>
                           openTransactionForAccount(acc, 'credit_redeem')
                         }
-                        className="rounded-lg bg-secondary hover:bg-secondary/80 text-foreground px-2 py-1 text-xs font-medium cursor-pointer"
+                        className="rounded-md border border-border bg-card hover:bg-secondary text-foreground px-2.5 py-1 text-xs font-medium cursor-pointer"
                       >
                         − Redeem
                       </button>
                       <button
                         type="button"
                         onClick={() => openLedgerForAccount(acc)}
-                        className="text-xs font-medium text-muted-foreground hover:text-foreground px-1.5 py-1 cursor-pointer"
+                        className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline px-1.5 py-1 cursor-pointer"
                       >
                         Ledger →
                       </button>
@@ -618,11 +623,10 @@ export function StoreCreditsView({
       )}
 
       {/* Subtle Wallet-Generator Integration Notice (A2UI v1.0 ActionNotice) */}
-      <section aria-label="Wallet pass integration notice">
+      <section aria-label="Wallet pass integration notice" className="px-5 lg:px-8 py-5 pb-20">
         <MaisonA2uiSurface messages={WALLET_INTEGRATION_NOTICE_MESSAGES} />
       </section>
 
-      {/* Modular Dialogs & Drawer */}
       <NewCreditRequestDialog
         open={newRequestOpen}
         onOpenChange={setNewRequestOpen}

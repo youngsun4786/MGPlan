@@ -171,7 +171,7 @@ export function CustomerFormDialog({
                 {customer.identity_key}
               </span>
             </div>
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground/70 shrink-0">
+            <span className="text-[11px] font-medium text-muted-foreground shrink-0">
               Immutable ID
             </span>
           </div>
@@ -313,7 +313,7 @@ export function CustomerFormDialog({
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground min-h-[40px] rounded-xl glow-accent"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground min-h-[38px] rounded-md cursor-pointer"
               >
                 {isSubmitting
                   ? mode === 'create'

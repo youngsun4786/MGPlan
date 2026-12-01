@@ -56,12 +56,10 @@ function BoardPage() {
     hasActiveFilters,
   } = useFilterState()
 
-  // Form dialog state
   const [formOpen, setFormOpen] = useState(false)
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create')
   const [editingTask, setEditingTask] = useState<TaskWithStaff | undefined>(undefined)
 
-  // Delete dialog state
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -124,31 +122,25 @@ function BoardPage() {
   }
 
   return (
-    <main className="pt-4">
-      <div className="max-w-[960px] mx-auto w-full px-4 mb-4 space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h1 className="font-heading text-2xl font-semibold tracking-tight">
-              Control Tower
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Unified customer requests across phone AI, KakaoTalk, store credits, and front desk.
-            </p>
-          </div>
-          <Button
-            className="bg-primary text-primary-foreground hover:bg-primary/90 min-h-[38px] rounded-xl px-3.5 gap-1.5 text-sm font-medium transition-all glow-accent shrink-0"
-            onClick={handleCreateTask}
-          >
-            <Plus className="h-4 w-4" />
-            <span>New Request</span>
-          </Button>
-        </div>
+    <main className="flex flex-col min-h-full">
+      {/* 64px architectural page header */}
+      <header className="h-16 px-5 lg:px-8 border-b border-border bg-background flex items-center justify-between gap-4">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          Requests Queue
+        </h1>
+        <Button
+          className="bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3.5 gap-1.5 text-sm font-medium shrink-0 cursor-pointer"
+          onClick={handleCreateTask}
+        >
+          <Plus className="h-4 w-4" />
+          <span>New Request</span>
+        </Button>
+      </header>
 
-        {/* Declarative A2UI v1.0 Control Tower KPI strip */}
-        <section aria-label="Control Tower KPIs">
-          <MaisonA2uiSurface messages={kpiMessages} onAction={handleKpiAction} />
-        </section>
-      </div>
+      {/* Flush A2UI v1.0 hairline status strip */}
+      <section aria-label="Control Tower KPIs">
+        <MaisonA2uiSurface messages={kpiMessages} onAction={handleKpiAction} />
+      </section>
 
       <FilterBar
         filters={filters}
@@ -162,12 +154,14 @@ function BoardPage() {
         clearAll={clearAll}
         hasActiveFilters={hasActiveFilters}
       />
+
       <TaskBoard
         initialTasks={tasks}
         onEditTask={handleEditTask}
         filters={filters}
         onClearFilters={clearAll}
       />
+
       <TaskForm
         mode={formMode}
         task={editingTask}
@@ -177,6 +171,7 @@ function BoardPage() {
         onSuccess={() => void router.invalidate()}
         customers={customerOptions}
       />
+
       <DeleteTaskDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}

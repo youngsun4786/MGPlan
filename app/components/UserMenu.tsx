@@ -29,25 +29,28 @@ export function UserMenu({
   onEnableNotifications,
 }: UserMenuProps) {
   const initial = user.display_name.charAt(0).toUpperCase()
-  const [isDark, setIsDark] = useState(true)
+  const [isDark, setIsDark] = useState(false)
 
   useEffect(() => {
     const stored = localStorage.getItem('maison-theme')
-    if (stored === 'light') {
+    if (stored === 'dark') {
+      setIsDark(true)
+      document.documentElement.classList.add('dark')
+    } else {
       setIsDark(false)
-      document.documentElement.classList.add('light')
+      document.documentElement.classList.remove('dark')
     }
   }, [])
 
   function toggleTheme() {
     const apply = () => {
-      const newDark = !isDark
-      setIsDark(newDark)
-      if (newDark) {
-        document.documentElement.classList.remove('light')
+      const nextDark = !isDark
+      setIsDark(nextDark)
+      if (nextDark) {
+        document.documentElement.classList.add('dark')
         localStorage.setItem('maison-theme', 'dark')
       } else {
-        document.documentElement.classList.add('light')
+        document.documentElement.classList.remove('dark')
         localStorage.setItem('maison-theme', 'light')
       }
     }
@@ -67,7 +70,7 @@ export function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="bg-secondary text-secondary-foreground rounded-full w-9 h-9 min-h-[36px] min-w-[36px] flex items-center justify-center font-semibold text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/50 cursor-pointer hover:bg-secondary/80 transition-colors"
+        className="bg-foreground text-background rounded-full w-8 h-8 min-h-[32px] min-w-[32px] flex items-center justify-center font-semibold text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer hover:opacity-85 transition-opacity shrink-0"
         aria-label="User menu"
       >
         {initial}
@@ -75,19 +78,19 @@ export function UserMenu({
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="min-w-[200px] glass-strong rounded-xl"
+        className="min-w-[208px] bg-popover border border-border rounded-md shadow-md"
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel>
-            <div className="flex flex-col py-1">
-              <span className="text-sm font-medium">{user.display_name}</span>
+            <div className="flex flex-col py-0.5">
+              <span className="text-sm font-medium text-foreground">{user.display_name}</span>
               <span className="text-xs text-muted-foreground truncate">{user.email}</span>
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={toggleTheme} className="gap-2 cursor-pointer">
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            {isDark ? 'Light mode' : 'Dark mode'}
+            {isDark ? 'Daylight mode' : 'Dark mode'}
           </DropdownMenuItem>
           {(pushState === 'denied' || pushState === 'dismissed') && (
             <>
@@ -107,7 +110,7 @@ export function UserMenu({
                   className="text-muted-foreground cursor-pointer"
                   onClick={onEnableNotifications}
                 >
-                  Notifications off
+                  Enable notifications
                 </DropdownMenuItem>
               )}
             </>
@@ -122,7 +125,7 @@ export function UserMenu({
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
-            Sign Out
+            Sign out
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

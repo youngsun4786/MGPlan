@@ -7,7 +7,6 @@ import { Catalog, CommonSchemas } from '@a2ui/web_core/v1_0'
 import {
   PhoneIncoming,
   PhoneOutgoing,
-  Sparkles,
   Wallet,
   User,
   Info,
@@ -28,6 +27,10 @@ const KpiGridApi = {
   }),
 }
 
+/**
+ * Flush architectural status strip divided by 1px hairlines rather than
+ * floating boxed hero-metric cards.
+ */
 export const KpiGridComponent = createComponentImplementation(
   KpiGridApi,
   ({ props, buildChild }) => {
@@ -40,13 +43,22 @@ export const KpiGridComponent = createComponentImplementation(
           : 'grid-cols-2 lg:grid-cols-4'
 
     return (
-      <div className={cn('grid gap-3 w-full', gridClass)}>
+      <div
+        className={cn(
+          'grid w-full bg-card border-b border-border divide-y sm:divide-y-0 sm:divide-x divide-border',
+          gridClass,
+        )}
+      >
         {props.children?.map((ref) => {
           if (typeof ref === 'string') {
-            return <div key={ref}>{buildChild(ref)}</div>
+            return (
+              <div key={ref} className="min-w-0">
+                {buildChild(ref)}
+              </div>
+            )
           }
           return (
-            <div key={`${ref.id}:${ref.basePath}`}>
+            <div key={`${ref.id}:${ref.basePath}`} className="min-w-0">
               {buildChild(ref.id, ref.basePath)}
             </div>
           )
@@ -67,11 +79,11 @@ const KpiMetricCardApi = {
   }),
 }
 
-const KPI_TONE_STYLES: Record<string, string> = {
-  default: 'border-border/60',
-  teal: 'border-primary/30 bg-primary/5',
-  amber: 'border-amber-500/30 bg-amber-500/5',
-  rose: 'border-rose-500/30 bg-rose-500/5',
+const KPI_VALUE_TONE: Record<string, string> = {
+  default: 'text-foreground',
+  teal: 'text-primary',
+  amber: 'text-[var(--state-open)]',
+  rose: 'text-[var(--state-danger)]',
 }
 
 export const KpiMetricCardComponent = createComponentImplementation(
@@ -96,19 +108,23 @@ export const KpiMetricCardComponent = createComponentImplementation(
             : undefined
         }
         className={cn(
-          'glass-card rounded-xl p-3.5 border transition-all',
-          KPI_TONE_STYLES[tone],
-          clickable && 'card-elevated cursor-pointer hover:border-primary/40',
+          'px-5 py-4 lg:px-7 transition-colors duration-150 h-full',
+          clickable && 'cursor-pointer hover:bg-[var(--surface-subtle)]',
         )}
       >
-        <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+        <div className="text-xs font-medium text-muted-foreground">
           {String(props.label ?? '')}
         </div>
-        <div className="mt-1 font-heading text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+        <div
+          className={cn(
+            'mt-1 text-2xl font-semibold tracking-tight tabular-nums leading-tight',
+            KPI_VALUE_TONE[tone],
+          )}
+        >
           {String(props.value ?? '')}
         </div>
         {props.sublabel ? (
-          <div className="mt-0.5 text-xs text-muted-foreground/80 truncate">
+          <div className="mt-0.5 text-xs text-muted-foreground truncate">
             {String(props.sublabel)}
           </div>
         ) : null}
@@ -134,13 +150,17 @@ const MaisonStatusBadgeApi = {
 }
 
 const BADGE_TONE_STYLES: Record<string, string> = {
-  open: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  in_progress: 'bg-primary/15 text-primary border-primary/30',
-  done: 'bg-muted/60 text-muted-foreground border-border',
-  info: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-  warning: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  success: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  danger: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  open: 'bg-[var(--state-open-bg)] text-[var(--state-open)] border-[var(--state-open-border)]',
+  in_progress:
+    'bg-[var(--state-progress-bg)] text-[var(--state-progress)] border-[var(--state-progress-border)]',
+  done: 'bg-[var(--state-done-bg)] text-[var(--state-done)] border-[var(--state-done-border)]',
+  info: 'bg-[var(--state-progress-bg)] text-[var(--state-progress)] border-[var(--state-progress-border)]',
+  warning:
+    'bg-[var(--state-open-bg)] text-[var(--state-open)] border-[var(--state-open-border)]',
+  success:
+    'bg-[var(--state-success-bg)] text-[var(--state-success)] border-[var(--state-success-border)]',
+  danger:
+    'bg-[var(--state-danger-bg)] text-[var(--state-danger)] border-[var(--state-danger-border)]',
 }
 
 export const MaisonStatusBadgeComponent = createComponentImplementation(
@@ -148,7 +168,7 @@ export const MaisonStatusBadgeComponent = createComponentImplementation(
   ({ props }) => (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
         BADGE_TONE_STYLES[props.tone ?? 'info'],
       )}
     >
@@ -179,15 +199,15 @@ export const CallSummaryCardComponent = createComponentImplementation(
     const DirectionIcon = isInbound ? PhoneIncoming : PhoneOutgoing
 
     return (
-      <div className="glass-card rounded-xl p-4 border border-border/60 space-y-2.5">
+      <div className="space-y-2.5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
               className={cn(
-                'h-8 w-8 rounded-lg flex items-center justify-center shrink-0',
+                'h-8 w-8 rounded-md border flex items-center justify-center shrink-0',
                 isInbound
-                  ? 'bg-primary/15 text-primary'
-                  : 'bg-sky-500/15 text-sky-400',
+                  ? 'bg-[var(--state-progress-bg)] border-[var(--state-progress-border)] text-[var(--state-progress)]'
+                  : 'bg-secondary border-border text-foreground',
               )}
             >
               <DirectionIcon className="h-4 w-4" />
@@ -205,30 +225,29 @@ export const CallSummaryCardComponent = createComponentImplementation(
 
           <div className="flex items-center gap-1.5 shrink-0">
             {props.intent ? (
-              <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                <Sparkles className="h-3 w-3" />
+              <span className="inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-foreground">
                 {String(props.intent)}
               </span>
             ) : null}
             {props.status ? (
-              <span className="rounded-md bg-secondary/70 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <span className="inline-flex items-center rounded-md border border-border bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground">
                 {String(props.status)}
               </span>
             ) : null}
           </div>
         </div>
 
-        <p className="text-sm text-foreground/90 leading-relaxed">
+        <p className="text-sm text-foreground leading-relaxed max-w-[72ch]">
           {String(props.summary ?? '')}
         </p>
 
         {(props.onOpenTask || props.onOpenCustomer) && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-4 pt-1">
             {props.onOpenTask && (
               <button
                 type="button"
                 onClick={() => void props.onOpenTask?.()}
-                className="text-xs font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer"
+                className="text-xs font-medium text-primary hover:underline cursor-pointer"
               >
                 View linked task →
               </button>
@@ -237,7 +256,7 @@ export const CallSummaryCardComponent = createComponentImplementation(
               <button
                 type="button"
                 onClick={() => void props.onOpenCustomer?.()}
-                className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
               >
                 Open customer profile →
               </button>
@@ -264,34 +283,39 @@ const CreditBalanceCardApi = {
 }
 
 const CREDIT_STATUS_STYLE: Record<string, string> = {
-  requested: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  onboarding: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-  active: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  paused: 'bg-secondary text-muted-foreground border-border',
-  depleted: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  requested:
+    'bg-[var(--state-open-bg)] text-[var(--state-open)] border-[var(--state-open-border)]',
+  onboarding:
+    'bg-[var(--state-progress-bg)] text-[var(--state-progress)] border-[var(--state-progress-border)]',
+  active:
+    'bg-[var(--state-success-bg)] text-[var(--state-success)] border-[var(--state-success-border)]',
+  paused:
+    'bg-[var(--state-done-bg)] text-[var(--state-done)] border-[var(--state-done-border)]',
+  depleted:
+    'bg-[var(--state-danger-bg)] text-[var(--state-danger)] border-[var(--state-danger-border)]',
 }
 
 export const CreditBalanceCardComponent = createComponentImplementation(
   CreditBalanceCardApi,
   ({ props }) => (
-    <div className="glass-card rounded-xl p-4 border border-border/60 space-y-3">
+    <div className="bg-card border border-border rounded-md p-4 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="h-9 w-9 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
+          <div className="h-8 w-8 rounded-md bg-secondary border border-border text-foreground flex items-center justify-center shrink-0">
             <Wallet className="h-4 w-4" />
           </div>
           <div className="min-w-0">
             <div className="text-sm font-semibold text-foreground truncate">
               {String(props.customerName ?? '')}
             </div>
-            <div className="font-heading text-xl font-bold text-primary tabular-nums">
+            <div className="text-lg font-semibold text-foreground tabular-nums tracking-tight">
               {String(props.balanceFormatted ?? '$0.00 CAD')}
             </div>
           </div>
         </div>
         <span
           className={cn(
-            'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium shrink-0',
+            'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium shrink-0',
             CREDIT_STATUS_STYLE[props.status ?? 'requested'],
           )}
         >
@@ -306,12 +330,12 @@ export const CreditBalanceCardComponent = createComponentImplementation(
       ) : null}
 
       {(props.onAddCredit || props.onRedeemCredit || props.onViewHistory) && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
           {props.onAddCredit && (
             <button
               type="button"
               onClick={() => void props.onAddCredit?.()}
-              className="rounded-lg bg-primary/15 hover:bg-primary/25 text-primary px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
+              className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
             >
               + Add CAD
             </button>
@@ -320,7 +344,7 @@ export const CreditBalanceCardComponent = createComponentImplementation(
             <button
               type="button"
               onClick={() => void props.onRedeemCredit?.()}
-              className="rounded-lg bg-secondary hover:bg-secondary/80 text-foreground px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
+              className="rounded-md border border-border bg-card hover:bg-secondary text-foreground px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
             >
               − Redeem
             </button>
@@ -329,7 +353,7 @@ export const CreditBalanceCardComponent = createComponentImplementation(
             <button
               type="button"
               onClick={() => void props.onViewHistory?.()}
-              className="text-xs font-medium text-muted-foreground hover:text-foreground ml-auto cursor-pointer"
+              className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline ml-auto cursor-pointer"
             >
               Ledger →
             </button>
@@ -357,48 +381,52 @@ const CustomerBriefCardApi = {
 export const CustomerBriefCardComponent = createComponentImplementation(
   CustomerBriefCardApi,
   ({ props }) => (
-    <div className="glass-card rounded-2xl p-5 border border-border/60 space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="bg-card border border-border rounded-md overflow-hidden">
+      <div className="p-5 flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 rounded-md bg-secondary border border-border text-foreground flex items-center justify-center shrink-0">
             <User className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">
               {String(props.customerName ?? '')}
             </h2>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mt-0.5">
-              {props.phone ? <span className="tabular-nums">{String(props.phone)}</span> : null}
+              {props.phone ? (
+                <span className="tabular-nums text-foreground/80">
+                  {String(props.phone)}
+                </span>
+              ) : null}
               {props.email ? <span>· {String(props.email)}</span> : null}
-              <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-secondary/60">
+              <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-secondary border border-border text-muted-foreground">
                 {String(props.identityKey ?? '')}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5 text-right">
-          <div className="rounded-lg bg-secondary/40 px-3 py-1.5">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+        <div className="grid grid-cols-3 border border-border rounded-md divide-x divide-border bg-[var(--surface-subtle)]">
+          <div className="px-3.5 py-2 text-right">
+            <div className="text-[11px] font-medium text-muted-foreground">
               Open Tasks
             </div>
-            <div className="font-heading text-base font-semibold tabular-nums">
+            <div className="text-base font-semibold tabular-nums text-foreground">
               {String(props.openTasksCount ?? '0')}
             </div>
           </div>
-          <div className="rounded-lg bg-secondary/40 px-3 py-1.5">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              AI Calls
+          <div className="px-3.5 py-2 text-right">
+            <div className="text-[11px] font-medium text-muted-foreground">
+              Phone AI
             </div>
-            <div className="font-heading text-base font-semibold tabular-nums">
+            <div className="text-base font-semibold tabular-nums text-foreground">
               {String(props.totalCallsCount ?? '0')}
             </div>
           </div>
-          <div className="rounded-lg bg-primary/10 px-3 py-1.5 border border-primary/20">
-            <div className="text-[10px] uppercase tracking-wider text-primary/80">
+          <div className="px-3.5 py-2 text-right">
+            <div className="text-[11px] font-medium text-muted-foreground">
               Credit (CAD)
             </div>
-            <div className="font-heading text-base font-semibold text-primary tabular-nums">
+            <div className="text-base font-semibold text-primary tabular-nums">
               {String(props.creditBalanceFormatted ?? '$0.00')}
             </div>
           </div>
@@ -406,9 +434,11 @@ export const CustomerBriefCardComponent = createComponentImplementation(
       </div>
 
       {props.notes ? (
-        <p className="text-sm text-muted-foreground leading-relaxed border-t border-border/50 pt-3">
-          {String(props.notes)}
-        </p>
+        <div className="px-5 py-3 border-t border-border bg-[var(--surface-subtle)]">
+          <p className="text-sm text-muted-foreground leading-relaxed max-w-[75ch]">
+            {String(props.notes)}
+          </p>
+        </div>
       ) : null}
     </div>
   ),
@@ -437,19 +467,21 @@ export const ActionNoticeComponent = createComponentImplementation(
             : Info
     const toneStyle =
       tone === 'warning'
-        ? 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+        ? 'border-[var(--state-open-border)] bg-[var(--state-open-bg)] text-[var(--state-open)]'
         : tone === 'success'
-          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+          ? 'border-[var(--state-success-border)] bg-[var(--state-success-bg)] text-[var(--state-success)]'
           : tone === 'danger'
-            ? 'border-rose-500/30 bg-rose-500/10 text-rose-200'
-            : 'border-primary/30 bg-primary/10 text-foreground'
+            ? 'border-[var(--state-danger-border)] bg-[var(--state-danger-bg)] text-[var(--state-danger)]'
+            : 'border-border bg-[var(--surface-subtle)] text-foreground'
 
     return (
-      <div className={cn('rounded-xl border p-3.5 flex items-start gap-2.5', toneStyle)}>
+      <div className={cn('rounded-md border px-4 py-3 flex items-start gap-2.5', toneStyle)}>
         <Icon className="h-4 w-4 shrink-0 mt-0.5" />
         <div className="min-w-0">
-          <div className="text-sm font-semibold">{String(props.title ?? '')}</div>
-          <div className="text-xs opacity-90 mt-0.5">{String(props.message ?? '')}</div>
+          <div className="text-sm font-medium">{String(props.title ?? '')}</div>
+          <div className="text-xs text-muted-foreground mt-0.5">
+            {String(props.message ?? '')}
+          </div>
         </div>
       </div>
     )

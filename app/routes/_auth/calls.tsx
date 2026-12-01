@@ -13,7 +13,6 @@ import {
   RefreshCw,
   Search,
   SearchX,
-  Sparkles,
   Tag,
   Webhook,
   X,
@@ -25,7 +24,6 @@ import { buildCallsKpiSurface } from '~/components/calls/calls-kpi-surface'
 import { ManualCallModal } from '~/components/calls/ManualCallModal'
 import { WebhookSetupDialog } from '~/components/calls/WebhookSetupDialog'
 import { Button } from '~/components/ui/button'
-import { Input } from '~/components/ui/input'
 import { supabaseBrowserClient } from '~/lib/supabase.browser'
 import {
   CALL_PROCESSING_STATUS,
@@ -78,7 +76,8 @@ function parseExtractedData(raw: unknown): ExtractedCallMetadata | null {
     intent: typeof obj.intent === 'string' ? obj.intent : null,
     action_items: Array.isArray(obj.action_items)
       ? obj.action_items.filter(
-          (item): item is string => typeof item === 'string' && item.trim().length > 0,
+          (item): item is string =>
+            typeof item === 'string' && item.trim().length > 0,
         )
       : undefined,
     confidence:
@@ -132,7 +131,6 @@ function CallsPage() {
     }
   }, [])
 
-  // Realtime subscription to call_records
   useEffect(() => {
     const channel = supabaseBrowserClient
       .channel('call_records:all')
@@ -288,95 +286,52 @@ function CallsPage() {
   }
 
   return (
-    <main className="max-w-[1120px] mx-auto w-full px-4 pt-4 pb-24 space-y-5">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Phone Calls
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Work phone AI call recordings, transcripts, A2UI summaries, and
-            auto-linked Control Tower tasks.
-          </p>
-        </div>
+    <main className="flex flex-col min-h-full">
+      {/* 64px header */}
+      <header className="h-16 px-5 lg:px-8 border-b border-border bg-background flex items-center justify-between gap-4">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          Phone Calls
+        </h1>
 
         <div className="flex items-center gap-2 shrink-0">
           <Button
             type="button"
             variant="outline"
-            className="glass-card border-border/70 min-h-[38px] rounded-xl px-3.5 gap-1.5 text-sm font-medium"
+            className="h-9 rounded-md px-3 gap-1.5 text-sm font-medium cursor-pointer"
             onClick={() => setWebhookDialogOpen(true)}
           >
-            <Webhook className="h-4 w-4 text-primary" />
+            <Webhook className="h-4 w-4 text-muted-foreground" />
             <span>Webhook Setup</span>
           </Button>
           <Button
             type="button"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 min-h-[38px] rounded-xl px-3.5 gap-1.5 text-sm font-medium transition-all glow-accent"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3.5 gap-1.5 text-sm font-medium cursor-pointer"
             onClick={() => setManualModalOpen(true)}
           >
             <Plus className="h-4 w-4" />
             <span>Log / Upload Call</span>
           </Button>
         </div>
-      </div>
+      </header>
 
-      {/* A2UI v1.0 KPI Summary Strip */}
-      <MaisonA2uiSurface
-        messages={kpiMessages}
-        onAction={handleSurfaceAction}
-      />
+      {/* Flush A2UI v1.0 KPI strip */}
+      <section aria-label="Phone call summary metrics">
+        <MaisonA2uiSurface
+          messages={kpiMessages}
+          onAction={handleSurfaceAction}
+        />
+      </section>
 
-      {/* Filter & Search Bar */}
-      <div className="glass-card rounded-2xl p-3 border border-border/60 flex flex-col lg:flex-row lg:items-center gap-3">
-        <div className="inline-flex items-center gap-1 rounded-xl bg-secondary/40 p-1 shrink-0">
-          {(
-            [
-              { id: 'all', label: 'All' },
-              { id: 'inbound', label: 'Incoming' },
-              { id: 'outbound', label: 'Outgoing' },
-            ] as const
-          ).map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setDirectionFilter(opt.id)}
-              className={cn(
-                'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                directionFilter === opt.id
-                  ? 'bg-primary/20 text-primary'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <select
-            aria-label="Filter by processing status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className="h-9 rounded-xl border border-input bg-background/60 px-3 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="all">All statuses</option>
-            {Object.values(CALL_PROCESSING_STATUS).map((status) => (
-              <option key={status} value={status}>
-                {CALL_PROCESSING_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="relative flex-1 min-w-0">
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
+      {/* Compact single-row filter bar */}
+      <div className="px-5 lg:px-8 py-3 border-b border-border bg-background flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[200px] max-w-[340px]">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <input
+            type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search caller, phone, summary, or transcript..."
-            className="pl-9 pr-8 h-9 rounded-xl bg-background/60"
+            className="w-full h-8.5 text-sm pl-8.5 pr-8 rounded-md bg-card border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
           />
           {search && (
             <button
@@ -390,37 +345,72 @@ function CallsPage() {
           )}
         </div>
 
+        <div className="inline-flex rounded-md border border-input bg-card divide-x divide-border overflow-hidden">
+          {(
+            [
+              { id: 'all', label: 'All' },
+              { id: 'inbound', label: 'Incoming' },
+              { id: 'outbound', label: 'Outgoing' },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setDirectionFilter(opt.id)}
+              className={cn(
+                'px-3 h-8.5 text-xs font-medium transition-colors cursor-pointer',
+                directionFilter === opt.id
+                  ? 'bg-foreground text-background'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60',
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        <select
+          aria-label="Filter by processing status"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+          className="h-8.5 rounded-md border border-input bg-card px-2.5 text-xs font-medium text-foreground focus:outline-none focus:border-primary"
+        >
+          <option value="all">All statuses</option>
+          {Object.values(CALL_PROCESSING_STATUS).map((status) => (
+            <option key={status} value={status}>
+              {CALL_PROCESSING_STATUS_LABELS[status]}
+            </option>
+          ))}
+        </select>
+
         {hasActiveFilters && (
-          <Button
+          <button
             type="button"
-            variant="ghost"
-            size="sm"
             onClick={clearFilters}
-            className="text-xs text-primary hover:text-primary/80 shrink-0"
+            className="ml-auto inline-flex items-center gap-1 h-8.5 px-2.5 rounded-md text-xs font-medium text-destructive hover:bg-[var(--state-danger-bg)] transition-colors cursor-pointer"
           >
-            Clear filters
-          </Button>
+            <X className="h-3.5 w-3.5" />
+            Clear
+          </button>
         )}
       </div>
 
       {/* Call Feed */}
       {calls.length === 0 ? (
-        <div className="glass-card rounded-2xl border border-border/60 py-16 px-4 flex flex-col items-center text-center">
-          <div className="h-14 w-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
-            <PhoneCall className="h-7 w-7 text-primary" />
+        <div className="py-20 px-4 flex flex-col items-center text-center">
+          <div className="h-11 w-11 rounded-md border border-border bg-card flex items-center justify-center mb-3">
+            <PhoneCall className="h-5 w-5 text-muted-foreground" />
           </div>
-          <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
+          <h2 className="text-base font-semibold tracking-tight text-foreground">
             No phone calls recorded yet
           </h2>
-          <p className="text-sm text-muted-foreground mt-1.5 max-w-md">
-            Connect your work-phone AI agent webhook or log a sample call to see
-            automatic A2UI summaries, customer matching, and Control Tower task
-            creation.
+          <p className="text-sm text-muted-foreground mt-1 max-w-md">
+            Connect your work-phone AI webhook or upload a recording to generate A2UI call summaries, customer links, and tasks automatically.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-5">
             <Button
               type="button"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl glow-accent gap-1.5"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md gap-1.5 cursor-pointer"
               onClick={() => setManualModalOpen(true)}
             >
               <Plus className="h-4 w-4" />
@@ -429,7 +419,7 @@ function CallsPage() {
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl gap-1.5"
+              className="h-9 rounded-md gap-1.5 cursor-pointer"
               onClick={() => setWebhookDialogOpen(true)}
             >
               <Webhook className="h-4 w-4" />
@@ -438,26 +428,24 @@ function CallsPage() {
           </div>
         </div>
       ) : filteredCalls.length === 0 ? (
-        <div className="glass-card rounded-2xl border border-border/60 py-16 px-4 flex flex-col items-center text-center">
-          <div className="h-12 w-12 rounded-2xl bg-secondary/60 flex items-center justify-center mb-3">
-            <SearchX className="h-6 w-6 text-muted-foreground/60" />
+        <div className="py-20 px-4 flex flex-col items-center text-center">
+          <div className="h-11 w-11 rounded-md border border-border bg-card flex items-center justify-center mb-3">
+            <SearchX className="h-5 w-5 text-muted-foreground" />
           </div>
-          <h2 className="font-heading text-lg font-semibold text-foreground/80">
-            No matching calls
-          </h2>
+          <h2 className="text-base font-semibold text-foreground">No matching calls</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Try adjusting your direction, status, or search filter.
+            Try adjusting your direction, status, or search query.
           </p>
           <button
             type="button"
             onClick={clearFilters}
-            className="mt-4 text-sm font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer"
+            className="mt-4 text-sm font-medium text-primary hover:underline cursor-pointer"
           >
             Clear all filters
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="divide-y divide-border bg-card border-b border-border pb-16">
           {filteredCalls.map((call) => {
             const extracted = parseExtractedData(call.extracted_data)
             const audioUrl = call.signed_audio_url || call.audio_url
@@ -491,9 +479,9 @@ function CallsPage() {
             return (
               <article
                 key={call.id}
-                className="glass-card card-elevated rounded-2xl p-4 border border-border/60 space-y-3"
+                className="px-5 lg:px-8 py-5 bg-card even:bg-[var(--surface-row-alt)] space-y-3"
               >
-                {/* Top A2UI v1.0 Call Summary Surface */}
+                {/* A2UI v1.0 Call Summary Surface */}
                 <MaisonA2uiSurface
                   messages={surfaceMessages}
                   onAction={handleSurfaceAction}
@@ -501,10 +489,8 @@ function CallsPage() {
 
                 {/* Audio Recording Player */}
                 {audioUrl && (
-                  <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-background/50 px-3 py-2">
-                    <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                      <Headphones className="h-4 w-4" />
-                    </div>
+                  <div className="flex items-center gap-3 rounded-md border border-border bg-[var(--surface-subtle)] px-3 py-2 max-w-xl">
+                    <Headphones className="h-4 w-4 text-muted-foreground shrink-0" />
                     <audio
                       controls
                       preload="none"
@@ -514,46 +500,45 @@ function CallsPage() {
                   </div>
                 )}
 
-                {/* Extracted Metadata & Action Items */}
+                {/* Extracted Metadata */}
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="text-muted-foreground tabular-nums">
                     {formatRecordedAt(call.recorded_at)}
                   </span>
 
                   {extracted?.request_type && (
-                    <span className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-secondary/50 px-2 py-0.5 text-foreground/90">
-                      <Tag className="h-3 w-3 text-primary" />
+                    <span className="inline-flex items-center gap-1 rounded border border-border bg-secondary px-2 py-0.5 text-foreground">
+                      <Tag className="h-3 w-3 text-muted-foreground" />
                       {REQUEST_TYPE_LABELS[extracted.request_type] ??
                         extracted.request_type}
                     </span>
                   )}
 
                   {extracted?.service && (
-                    <span className="rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 text-primary font-medium">
+                    <span className="rounded border border-[var(--state-progress-border)] bg-[var(--state-progress-bg)] px-2 py-0.5 text-[var(--state-progress)] font-medium">
                       {extracted.service}
                     </span>
                   )}
 
                   {extracted?.preferred_datetime && (
-                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded border border-[var(--state-open-border)] bg-[var(--state-open-bg)] px-2 py-0.5 text-[var(--state-open)]">
                       <CalendarClock className="h-3 w-3" />
                       {extracted.preferred_datetime}
                     </span>
                   )}
 
                   {call.task && (
-                    <span className="rounded-md border border-border/60 bg-secondary/40 px-2 py-0.5 text-muted-foreground">
+                    <span className="rounded border border-border bg-card px-2 py-0.5 text-muted-foreground">
                       Task: {TASK_STATUS_LABELS[call.task.status]}
                     </span>
                   )}
 
                   {hasRemoteA2ui ? (
-                    <span className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary">
-                      <Sparkles className="h-3 w-3" />
+                    <span className="rounded border border-border bg-secondary px-2 py-0.5 text-foreground font-medium">
                       Remote A2UI v1.0
                     </span>
                   ) : extracted?.provider ? (
-                    <span className="rounded-md bg-secondary/40 px-2 py-0.5 text-muted-foreground">
+                    <span className="rounded border border-border bg-card px-2 py-0.5 text-muted-foreground tabular-nums">
                       AI: {extracted.provider}
                       {typeof extracted.confidence === 'number'
                         ? ` · ${Math.round(extracted.confidence * 100)}%`
@@ -563,11 +548,11 @@ function CallsPage() {
                 </div>
 
                 {extracted?.action_items && extracted.action_items.length > 0 && (
-                  <div className="rounded-xl border border-border/50 bg-secondary/20 px-3 py-2 text-xs space-y-1">
-                    <div className="font-medium text-muted-foreground uppercase tracking-wider text-[10px]">
-                      Extracted Action Items
+                  <div className="rounded-md border border-border bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs space-y-1 max-w-[72ch]">
+                    <div className="font-medium text-muted-foreground">
+                      Action items
                     </div>
-                    <ul className="space-y-0.5 text-foreground/90 list-disc pl-4">
+                    <ul className="space-y-0.5 text-foreground list-disc pl-4">
                       {extracted.action_items.map((item, index) => (
                         <li key={index}>{item}</li>
                       ))}
@@ -576,13 +561,13 @@ function CallsPage() {
                 )}
 
                 {call.error_message && (
-                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                  <div className="rounded-md border border-[var(--state-open-border)] bg-[var(--state-open-bg)] px-3 py-2 text-xs text-[var(--state-open)]">
                     {call.error_message}
                   </div>
                 )}
 
-                {/* Expandable Full Transcript & Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2.5">
+                {/* Transcript toggle & Re-analyze */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => toggleTranscript(call.id)}
@@ -605,7 +590,7 @@ function CallsPage() {
                     size="sm"
                     disabled={isReanalyzing}
                     onClick={() => void handleReanalyze(call.id)}
-                    className="h-7 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                    className="h-7 gap-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     {isReanalyzing ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -617,7 +602,7 @@ function CallsPage() {
                 </div>
 
                 {isExpanded && (
-                  <div className="rounded-xl border border-border/60 bg-background/60 p-3 text-xs leading-relaxed text-foreground/90 whitespace-pre-wrap max-h-64 overflow-y-auto">
+                  <div className="rounded-md border border-border bg-[var(--surface-subtle)] p-3.5 text-xs leading-relaxed text-foreground whitespace-pre-wrap max-h-64 overflow-y-auto max-w-[75ch]">
                     {call.transcript?.trim() ||
                       'No transcript recorded for this call.'}
                   </div>
@@ -628,7 +613,6 @@ function CallsPage() {
         </div>
       )}
 
-      {/* Dialogs */}
       <ManualCallModal
         open={manualModalOpen}
         onOpenChange={setManualModalOpen}

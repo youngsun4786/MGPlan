@@ -19,7 +19,7 @@ npx vitest run tests/server/tasks.test.ts  # Run a single test file
 - **Do not write A2UI code from memory.** Always inspect `node_modules/@a2ui/react/README.md` and the installed `@a2ui/web_core` exports before editing A2UI code.
 - Target **A2UI Protocol v1.0** (`@a2ui/react` + `@a2ui/web_core` + `@a2ui/markdown-it`). Never use deprecated `v0_8` APIs.
 - All dynamic/declarative surfaces (Control Tower KPIs, AI phone call summaries & extracted actions, Customer 360° briefs, Store Credit KPIs & cards, and future remote-agent UI) MUST render through Maison's A2UI catalog in `app/lib/a2ui/` and `<MaisonA2uiSurface />` (`app/components/a2ui/MaisonA2uiSurface.tsx`).
-- Extend `app/lib/a2ui/catalog.tsx` and `app/lib/a2ui/catalog.json` when adding new domain widgets, styled strictly with Maison's Tailwind CSS v4 + shadcn/ui dark-first OKLCH glass tokens in `app/styles/globals.css`.
+- Extend `app/lib/a2ui/catalog.tsx` and `app/lib/a2ui/catalog.json` when adding new domain widgets, styled strictly with Maison's daylight-first **Gallery Registrar** tokens in `DESIGN.md` and `app/styles/globals.css` (Geist Variable, Tailwind CSS v4 + shadcn/ui, 1px hairlines, zero glass/glow/sparkles/gradients).
 
 ## Architecture
 

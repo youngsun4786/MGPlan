@@ -196,7 +196,7 @@ export function SheetImportDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col overflow-hidden glass-card border border-border/80">
+      <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col overflow-hidden bg-card border border-border">
         <DialogHeader className="shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-primary" />
@@ -221,7 +221,7 @@ export function SheetImportDialog({
                 step === s.num
                   ? 'border-primary/50 bg-primary/15 text-primary'
                   : step > s.num
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                    ? 'border-[var(--state-success-border)] bg-[var(--state-success-bg)] text-[var(--state-success)]'
                     : 'border-border/50 bg-secondary/30 text-muted-foreground'
               }`}
             >
@@ -415,32 +415,32 @@ export function SheetImportDialog({
             <div className="space-y-3">
               {/* Dry-Run KPI Summary */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-emerald-300">
+                <div className="rounded-md border border-[var(--state-success-border)] bg-[var(--state-success-bg)] p-2.5">
+                  <div className="text-[11px] font-medium text-[var(--state-success)]">
                     Valid CAD Rows
                   </div>
-                  <div className="font-heading text-lg font-bold text-foreground tabular-nums">
+                  <div className="font-heading text-lg font-semibold text-foreground tabular-nums">
                     {dryRun.validRows.length}
                   </div>
                 </div>
-                <div className="rounded-xl border border-primary/30 bg-primary/10 p-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-primary">
+                <div className="rounded-md border border-[var(--state-progress-border)] bg-[var(--state-progress-bg)] p-2.5">
+                  <div className="text-[11px] font-medium text-primary">
                     Total CAD Value
                   </div>
-                  <div className="font-heading text-lg font-bold text-primary tabular-nums">
+                  <div className="font-heading text-lg font-semibold text-primary tabular-nums">
                     {formatCad(dryRun.totalBalanceCents, { showCode: true })}
                   </div>
                 </div>
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-amber-300">
+                <div className="rounded-md border border-[var(--state-open-border)] bg-[var(--state-open-bg)] p-2.5">
+                  <div className="text-[11px] font-medium text-[var(--state-open)]">
                     Warnings
                   </div>
-                  <div className="font-heading text-lg font-bold text-foreground tabular-nums">
+                  <div className="font-heading text-lg font-semibold text-foreground tabular-nums">
                     {dryRun.warningCount}
                   </div>
                 </div>
-                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-rose-300">
+                <div className="rounded-md border border-[var(--state-danger-border)] bg-[var(--state-danger-bg)] p-2.5">
+                  <div className="text-[11px] font-medium text-[var(--state-danger)]">
                     Invalid (Skipped)
                   </div>
                   <div className="font-heading text-lg font-bold text-foreground tabular-nums">
@@ -455,7 +455,7 @@ export function SheetImportDialog({
                   role="status"
                   className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 space-y-1.5"
                 >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[var(--state-success)]">
                     <CheckCircle2 className="h-4 w-4" />
                     Import Committed
                   </div>
@@ -474,7 +474,7 @@ export function SheetImportDialog({
                     </span>
                   </div>
                   {importResult.errors.length > 0 && (
-                    <ul className="mt-2 space-y-1 text-xs text-rose-300 list-disc pl-4">
+                    <ul className="mt-2 space-y-1 text-xs text-[var(--state-danger)] list-disc pl-4">
                       {importResult.errors.map((err) => (
                         <li key={`${err.rowIndex}-${err.customerName}`}>
                           Row {err.rowIndex} ({err.customerName}): {err.message}
@@ -513,10 +513,10 @@ export function SheetImportDialog({
                         </td>
                         <td className="px-3 py-2 font-medium text-foreground">
                           {row.customerName || (
-                            <span className="italic text-rose-400">Missing</span>
+                            <span className="italic text-[var(--state-danger)]">Missing</span>
                           )}
                           {row.externalRowId && (
-                            <div className="text-[10px] font-mono text-muted-foreground">
+                            <div className="text-[11px] font-mono text-muted-foreground">
                               {row.externalRowId}
                             </div>
                           )}
@@ -539,7 +539,7 @@ export function SheetImportDialog({
                             row.errors.map((err, i) => (
                               <div
                                 key={i}
-                                className="flex items-center gap-1 text-rose-400"
+                                className="flex items-center gap-1 text-[var(--state-danger)]"
                               >
                                 <XCircle className="h-3 w-3 shrink-0" />
                                 <span>{err}</span>
@@ -549,14 +549,14 @@ export function SheetImportDialog({
                             row.warnings.map((warn, i) => (
                               <div
                                 key={i}
-                                className="flex items-center gap-1 text-amber-300"
+                                className="flex items-center gap-1 text-[var(--state-open)]"
                               >
                                 <AlertTriangle className="h-3 w-3 shrink-0" />
                                 <span>{warn}</span>
                               </div>
                             ))
                           ) : (
-                            <div className="flex items-center gap-1 text-emerald-400">
+                            <div className="flex items-center gap-1 text-[var(--state-success)]">
                               <CheckCircle2 className="h-3 w-3 shrink-0" />
                               <span>Ready</span>
                             </div>
@@ -628,7 +628,7 @@ export function SheetImportDialog({
                     type="button"
                     disabled={isImporting || dryRun.validRows.length === 0}
                     onClick={handleCommitImport}
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 glow-accent"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md cursor-pointer"
                   >
                     {isImporting
                       ? 'Importing...'

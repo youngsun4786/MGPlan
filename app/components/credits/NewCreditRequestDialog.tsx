@@ -124,7 +124,7 @@ export function NewCreditRequestDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg glass-card border border-border/80">
+      <DialogContent className="sm:max-w-lg bg-card border border-border">
         <DialogHeader>
           <DialogTitle>New CAD Store Credit Request</DialogTitle>
           <DialogDescription>
@@ -307,7 +307,7 @@ export function NewCreditRequestDialog({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 glow-accent"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md cursor-pointer"
             >
               {isSubmitting ? 'Creating...' : 'Create Credit Account'}
             </Button>

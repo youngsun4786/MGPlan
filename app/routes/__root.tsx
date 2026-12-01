@@ -8,8 +8,8 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { name: 'theme-color', content: '#1a1a2e' },
-      { title: 'Maison Control Tower' },
+      { name: 'theme-color', content: '#fafafa' },
+      { title: 'Maison' },
     ],
     links: [
       {
@@ -31,7 +31,7 @@ function RootComponent() {
   }, [])
 
   return (
-    <html lang="ko">
+    <html lang="en">
       <head>
         <HeadContent />
       </head>

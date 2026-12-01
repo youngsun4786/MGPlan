@@ -3,16 +3,15 @@ interface OfflineBannerProps {
 }
 
 export function OfflineBanner({ visible }: OfflineBannerProps) {
+  if (!visible) return null
   return (
     <div
       role="status"
       aria-live="polite"
-      className={`fixed top-14 left-0 right-0 z-[9] bg-amber-500/10 border-b border-amber-500/20 py-2 px-4 text-center transition-transform duration-200 ease-in-out ${
-        visible ? 'translate-y-0' : '-translate-y-full'
-      }`}
+      className="bg-[var(--state-open-bg)] border-b border-[var(--state-open-border)] py-2 px-4 text-center"
     >
-      <p className="text-sm text-amber-400">
-        Offline -- changes won't sync until reconnected
+      <p className="text-xs font-medium text-[var(--state-open)]">
+        Offline — changes will not sync until reconnected.
       </p>
     </div>
   )

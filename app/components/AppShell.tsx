@@ -1,13 +1,7 @@
 import { useState, useEffect, useCallback, type ReactNode } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { Toaster } from 'sonner'
-import {
-  LayoutGrid,
-  Users,
-  PhoneCall,
-  Wallet,
-  Sparkles,
-} from 'lucide-react'
+import { LayoutList, Users, PhoneCall, Wallet } from 'lucide-react'
 import type { Staff } from '~/lib/database.types'
 import { UserMenu } from '~/components/UserMenu'
 import { OfflineBanner } from '~/components/OfflineBanner'
@@ -24,21 +18,21 @@ interface NavItem {
   to: '/' | '/customers' | '/calls' | '/credits'
   label: string
   shortLabel: string
-  icon: typeof LayoutGrid
+  icon: typeof LayoutList
   matchPrefix?: string
 }
 
 const NAV_ITEMS: NavItem[] = [
   {
     to: '/',
-    label: 'Control Tower',
+    label: 'Requests Queue',
     shortLabel: 'Queue',
-    icon: LayoutGrid,
+    icon: LayoutList,
   },
   {
     to: '/customers',
     label: 'Customers',
-    shortLabel: 'CRM',
+    shortLabel: 'Customers',
     icon: Users,
     matchPrefix: '/customers',
   },
@@ -102,31 +96,34 @@ export function AppShell({ user, children }: AppShellProps) {
     if (item.to === '/') {
       return pathname === '/'
     }
-    return pathname === item.to || pathname.startsWith(`${item.matchPrefix ?? item.to}/`)
+    return (
+      pathname === item.to ||
+      pathname.startsWith(`${item.matchPrefix ?? item.to}/`)
+    )
   }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
-      <Toaster position="top-center" richColors theme="dark" />
+      <Toaster position="top-center" richColors />
 
-      {/* Desktop persistent left sidebar */}
-      <aside className="hidden md:flex md:flex-col md:w-60 md:shrink-0 border-r border-sidebar-border bg-sidebar/95 backdrop-blur-xl sticky top-0 h-screen z-20">
-        <div className="h-14 px-4 flex items-center gap-2.5 border-b border-sidebar-border/60">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center ring-1 ring-primary/20">
-            <span className="text-gradient font-heading font-bold text-sm">M</span>
-          </div>
-          <div className="min-w-0">
-            <div className="font-heading text-base font-semibold tracking-tight leading-none">
-              Maison
-            </div>
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground mt-0.5 flex items-center gap-1">
-              <Sparkles className="h-2.5 w-2.5 text-primary" />
-              Control Tower
-            </div>
-          </div>
+      {/* Desktop 228px stone-plaster rail */}
+      <aside className="hidden md:flex md:flex-col md:w-[228px] md:shrink-0 border-r border-sidebar-border bg-sidebar sticky top-0 h-screen z-20">
+        <div className="h-16 px-4 flex items-center justify-between border-b border-sidebar-border">
+          <Link
+            to="/"
+            className="text-base font-semibold tracking-tight text-sidebar-foreground"
+          >
+            Maison
+          </Link>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            Studio Desk
+          </span>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Primary navigation">
+        <nav
+          className="flex-1 px-3 py-4 space-y-1 overflow-y-auto"
+          aria-label="Primary navigation"
+        >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const active = isNavActive(item)
@@ -135,20 +132,25 @@ export function AppShell({ user, children }: AppShellProps) {
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all',
+                  'flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13.5px] font-medium transition-colors duration-150 border',
                   active
-                    ? 'bg-primary/15 text-primary ring-1 ring-primary/25'
-                    : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground',
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-border'
+                    : 'border-transparent text-muted-foreground hover:text-sidebar-foreground hover:bg-accent/60',
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon
+                  className={cn(
+                    'h-4 w-4 shrink-0',
+                    active ? 'text-primary' : 'text-muted-foreground',
+                  )}
+                />
                 <span className="truncate">{item.label}</span>
               </Link>
             )
           })}
         </nav>
 
-        <div className="p-3 border-t border-sidebar-border/60 flex items-center justify-between gap-2">
+        <div className="px-3.5 py-3 border-t border-sidebar-border flex items-center justify-between gap-2.5">
           <div className="min-w-0">
             <div className="text-xs font-medium text-sidebar-foreground truncate">
               {user.display_name}
@@ -168,23 +170,16 @@ export function AppShell({ user, children }: AppShellProps) {
         </div>
       </aside>
 
-      {/* Main content area */}
+      {/* Main workspace column */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         {/* Mobile top header */}
-        <header className="md:hidden sticky top-0 z-20 glass border-b border-border/50">
+        <header className="md:hidden sticky top-0 z-20 bg-sidebar border-b border-border">
           <div className="h-14 flex items-center justify-between px-4">
-            <Link to="/" className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center ring-1 ring-primary/20">
-                <span className="text-gradient font-heading font-bold text-sm">M</span>
-              </div>
-              <div>
-                <h1 className="font-heading text-base font-semibold tracking-tight leading-none">
-                  Maison
-                </h1>
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Control Tower
-                </span>
-              </div>
+            <Link to="/" className="flex items-baseline gap-2">
+              <span className="text-base font-semibold tracking-tight text-foreground">
+                Maison
+              </span>
+              <span className="text-[11px] text-muted-foreground">Studio Desk</span>
             </Link>
 
             <UserMenu
@@ -201,7 +196,7 @@ export function AppShell({ user, children }: AppShellProps) {
         <OfflineBanner visible={!isOnline} />
 
         {(showPushCard || showInstallBanner) && (
-          <div className="px-4 pt-3 max-w-[1120px] mx-auto w-full space-y-3">
+          <div className="px-4 lg:px-8 pt-3 space-y-2 border-b border-border pb-3 bg-background">
             {showPushCard && (
               <PushPermissionCard onEnable={pushSubscribe} onDismiss={pushDismiss} />
             )}
@@ -218,9 +213,9 @@ export function AppShell({ user, children }: AppShellProps) {
         <div className="flex-1 pb-20 md:pb-8">{children}</div>
       </div>
 
-      {/* Mobile bottom tab navigation (PWA-friendly) */}
+      {/* Mobile bottom navigation */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-20 glass-strong border-t border-border/60 px-2 py-1.5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-card border-t border-border px-2 py-1.5"
         aria-label="Mobile navigation"
       >
         <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
@@ -232,9 +227,9 @@ export function AppShell({ user, children }: AppShellProps) {
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  'flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-medium transition-colors',
+                  'flex flex-col items-center justify-center py-1.5 px-1 rounded-md text-[11px] font-medium transition-colors',
                   active
-                    ? 'text-primary bg-primary/10'
+                    ? 'text-primary bg-secondary'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >

@@ -23,21 +23,19 @@ export function Header({
   onEnableNotifications,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-10 glass border-b border-border/50">
+    <header className="sticky top-0 z-10 bg-sidebar border-b border-border">
       <div className="h-14 flex items-center justify-between px-4 max-w-[960px] mx-auto w-full">
-        <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center ring-1 ring-primary/20">
-            <span className="text-gradient font-heading font-bold text-sm">M</span>
-          </div>
-          <h1 className="font-heading text-lg font-semibold tracking-tight">Maison</h1>
+        <div className="flex items-baseline gap-2">
+          <h1 className="text-base font-semibold tracking-tight text-foreground">Maison</h1>
+          <span className="text-xs text-muted-foreground">Studio Desk</span>
         </div>
         <div className="flex items-center gap-2">
           <Button
-            className="bg-primary text-primary-foreground hover:bg-primary/90 min-h-[36px] rounded-xl px-3 gap-1.5 text-sm font-medium transition-all glow-accent"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 h-8.5 rounded-md px-3 gap-1.5 text-sm font-medium cursor-pointer"
             onClick={onCreateTask}
           >
             <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">New Task</span>
+            <span className="hidden sm:inline">New Request</span>
           </Button>
           <UserMenu
             user={user}

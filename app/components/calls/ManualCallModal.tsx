@@ -4,7 +4,6 @@ import {
   Loader2,
   PhoneIncoming,
   PhoneOutgoing,
-  Sparkles,
   Upload,
   X,
 } from 'lucide-react'
@@ -178,15 +177,13 @@ export function ManualCallModal({
         }
       }}
     >
-      <DialogContent className="sm:max-w-lg glass-strong border border-border/70 max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-lg bg-card border border-border max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-lg">
-            <Sparkles className="h-4 w-4 text-primary" />
+          <DialogTitle className="text-lg font-semibold">
             Log / Upload Phone Call
           </DialogTitle>
           <DialogDescription>
-            Paste a call transcript or upload an audio clip to run the exact AI
-            summarization, customer matching, and Control Tower task pipeline.
+            Paste a call transcript or upload an audio clip to run AI summarization, customer matching, and task creation.
           </DialogDescription>
         </DialogHeader>
 
@@ -198,10 +195,10 @@ export function ManualCallModal({
                 type="button"
                 onClick={() => setDirection('inbound')}
                 className={cn(
-                  'flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-all cursor-pointer',
+                  'flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors cursor-pointer',
                   direction === 'inbound'
-                    ? 'border-primary/60 bg-primary/15 text-primary'
-                    : 'border-border/60 bg-secondary/30 text-muted-foreground hover:text-foreground',
+                    ? 'border-foreground bg-foreground text-background'
+                    : 'border-input bg-card text-muted-foreground hover:text-foreground',
                 )}
               >
                 <PhoneIncoming className="h-4 w-4" />
@@ -211,10 +208,10 @@ export function ManualCallModal({
                 type="button"
                 onClick={() => setDirection('outbound')}
                 className={cn(
-                  'flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-all cursor-pointer',
+                  'flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors cursor-pointer',
                   direction === 'outbound'
-                    ? 'border-sky-400/60 bg-sky-500/15 text-sky-300'
-                    : 'border-border/60 bg-secondary/30 text-muted-foreground hover:text-foreground',
+                    ? 'border-foreground bg-foreground text-background'
+                    : 'border-input bg-card text-muted-foreground hover:text-foreground',
                 )}
               >
                 <PhoneOutgoing className="h-4 w-4" />
@@ -362,7 +359,7 @@ export function ManualCallModal({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 glow-accent gap-2"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md gap-2 cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -370,10 +367,7 @@ export function ManualCallModal({
                   Analyzing call...
                 </>
               ) : (
-                <>
-                  <Sparkles className="h-4 w-4" />
-                  Analyze &amp; Save Call
-                </>
+                'Analyze & Save Call'
               )}
             </Button>
           </DialogFooter>

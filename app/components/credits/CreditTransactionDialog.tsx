@@ -131,7 +131,7 @@ export function CreditTransactionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md glass-card border border-border/80">
+      <DialogContent className="sm:max-w-md bg-card border border-border">
         <DialogHeader>
           <DialogTitle>
             {mode === 'credit_add'
@@ -158,7 +158,7 @@ export function CreditTransactionDialog({
             }}
             className={`flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               mode === 'credit_add'
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                ? 'bg-[var(--state-success-bg)] text-[var(--state-success)] border border-[var(--state-success-border)]'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -173,7 +173,7 @@ export function CreditTransactionDialog({
             }}
             className={`flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               mode === 'credit_redeem'
-                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                ? 'bg-[var(--state-danger-bg)] text-[var(--state-danger)] border border-[var(--state-danger-border)]'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -251,7 +251,7 @@ export function CreditTransactionDialog({
                   onClick={() =>
                     setAmountInput((currentBalanceCents / 100).toFixed(2))
                   }
-                  className="rounded-md bg-rose-500/15 hover:bg-rose-500/25 px-2 py-0.5 text-xs text-rose-300 transition-colors cursor-pointer tabular-nums"
+                  className="rounded-md bg-[var(--state-danger-bg)] border border-[var(--state-danger-border)] px-2 py-0.5 text-xs text-[var(--state-danger)] transition-colors cursor-pointer tabular-nums"
                 >
                   Full ({formatCad(currentBalanceCents)})
                 </button>
@@ -274,8 +274,8 @@ export function CreditTransactionDialog({
                   deltaCents === null
                     ? 'text-muted-foreground'
                     : deltaCents > 0
-                      ? 'text-emerald-400'
-                      : 'text-rose-400'
+                      ? 'text-[var(--state-success)]'
+                      : 'text-[var(--state-danger)]'
                 }`}
               >
                 {deltaCents === null
@@ -345,7 +345,7 @@ export function CreditTransactionDialog({
             <Button
               type="submit"
               disabled={isSubmitting || deltaCents === null || isInsufficient}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 glow-accent"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md cursor-pointer"
             >
               {isSubmitting
                 ? 'Saving...'

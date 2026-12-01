@@ -1,18 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  Search,
-  Users,
-  Phone,
-  Mail,
-  Tag,
-  ChevronRight,
-  Wallet,
-  ClipboardList,
-  PhoneCall,
-  X,
-  Plus,
-} from 'lucide-react'
+import { Search, Users, ChevronRight, X, Plus } from 'lucide-react'
 import type { CustomerSummary } from '~/server/customers'
 import { formatCad } from '~/lib/currency'
 import { formatPhone } from '~/lib/phone'
@@ -91,236 +79,231 @@ export function CustomerDirectory({
   }
 
   return (
-    <div className="space-y-4">
-      {/* Summary metrics strip */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="glass-card rounded-xl p-3.5 border border-border/60">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Customers
-          </div>
-          <div className="mt-1 font-heading text-2xl font-semibold tabular-nums">
+    <div className="flex flex-col flex-1">
+      {/* Flush hairline summary strip */}
+      <div className="grid grid-cols-3 bg-card border-b border-border divide-x divide-border">
+        <div className="px-5 lg:px-8 py-4">
+          <div className="text-xs font-medium text-muted-foreground">Total Customers</div>
+          <div className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
             {stats.total}
           </div>
         </div>
-        <div className="glass-card rounded-xl p-3.5 border border-amber-500/25 bg-amber-500/5">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Active Requests
-          </div>
-          <div className="mt-1 font-heading text-2xl font-semibold tabular-nums">
+        <div className="px-5 lg:px-8 py-4">
+          <div className="text-xs font-medium text-muted-foreground">With Open Requests</div>
+          <div className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-[var(--state-open)]">
             {stats.withOpenTasks}
           </div>
         </div>
-        <div className="glass-card rounded-xl p-3.5 border border-primary/25 bg-primary/5">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Total Credits
-          </div>
-          <div className="mt-1 font-heading text-2xl font-semibold text-primary tabular-nums">
+        <div className="px-5 lg:px-8 py-4">
+          <div className="text-xs font-medium text-muted-foreground">Combined Credits (CAD)</div>
+          <div className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-primary">
             {formatCad(stats.totalCreditCents)}
           </div>
         </div>
       </div>
 
-      {/* Search & filter bar */}
-      <div className="glass-card rounded-2xl p-3.5 border border-border/60 space-y-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50 pointer-events-none" />
+      {/* Compact single-row filter toolbar */}
+      <div className="px-5 lg:px-8 py-3 border-b border-border bg-background flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[200px] max-w-[340px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, phone, email, or identity key..."
+            placeholder="Search name, phone, email, or identity key..."
             aria-label="Search customers"
-            className="w-full text-sm sm:text-base pl-9 pr-3 py-2.5 rounded-xl bg-secondary/50 border border-border/40 text-foreground placeholder:text-muted-foreground/45 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/30 transition-all"
+            className="w-full h-8.5 text-sm pl-8.5 pr-3 rounded-md bg-card border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Quick customer filters" className="flex items-center gap-1.5">
-            {(
-              [
-                { id: 'all', label: 'All Customers' },
-                { id: 'open_tasks', label: 'Open Tasks' },
-                { id: 'has_credit', label: 'Has CAD Credit' },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={quickFilter === item.id}
-                onClick={() => setQuickFilter(item.id)}
-                className={cn(
-                  'px-2.5 py-1 rounded-lg text-xs font-medium border transition-all',
-                  quickFilter === item.id
-                    ? 'bg-primary/20 text-primary border-primary/35'
-                    : 'bg-transparent text-muted-foreground border-border/40 hover:border-border',
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          {allTags.length > 0 && (
-            <>
-              <div className="h-4 w-px bg-border/40" />
-              <div role="group" aria-label="Filter by tag" className="flex flex-wrap items-center gap-1.5">
-                {allTags.map((tag) => {
-                  const active = selectedTag === tag
-                  return (
-                    <button
-                      key={tag}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setSelectedTag(active ? null : tag)}
-                      className={cn(
-                        'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all',
-                        active
-                          ? 'bg-foreground text-background border-foreground'
-                          : 'bg-secondary/30 text-muted-foreground border-border/40 hover:border-border',
-                      )}
-                    >
-                      <Tag className="h-3 w-3" />
-                      {tag}
-                    </button>
-                  )
-                })}
-              </div>
-            </>
-          )}
-
-          {hasActiveFilters && (
+        <div
+          role="group"
+          aria-label="Quick customer filters"
+          className="inline-flex rounded-md border border-input bg-card divide-x divide-border overflow-hidden"
+        >
+          {(
+            [
+              { id: 'all', label: 'All' },
+              { id: 'open_tasks', label: 'Open Requests' },
+              { id: 'has_credit', label: 'Has Credit' },
+            ] as const
+          ).map((item) => (
             <button
+              key={item.id}
               type="button"
-              onClick={clearFilters}
-              className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-destructive/80 hover:text-destructive hover:bg-destructive/10 transition-colors"
+              aria-pressed={quickFilter === item.id}
+              onClick={() => setQuickFilter(item.id)}
+              className={cn(
+                'px-3 h-8.5 text-xs font-medium transition-colors cursor-pointer',
+                quickFilter === item.id
+                  ? 'bg-foreground text-background'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60',
+              )}
             >
-              <X className="h-3 w-3" />
-              Clear
+              {item.label}
             </button>
-          )}
+          ))}
         </div>
+
+        {allTags.length > 0 && (
+          <div role="group" aria-label="Filter by tag" className="flex flex-wrap items-center gap-1.5">
+            {allTags.map((tag) => {
+              const active = selectedTag === tag
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedTag(active ? null : tag)}
+                  className={cn(
+                    'px-2.5 h-7.5 rounded-md text-xs font-medium border transition-colors cursor-pointer',
+                    active
+                      ? 'bg-foreground text-background border-foreground'
+                      : 'bg-card text-muted-foreground border-input hover:text-foreground',
+                  )}
+                >
+                  {tag}
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="ml-auto inline-flex items-center gap-1 h-8.5 px-2.5 rounded-md text-xs font-medium text-destructive hover:bg-[var(--state-danger-bg)] transition-colors cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+            Clear
+          </button>
+        )}
       </div>
 
-      {/* Empty states or customer list */}
+      {/* Directory table / empty states */}
       {customers.length === 0 ? (
-        <div className="glass-card rounded-2xl p-12 text-center border border-border/50">
-          <div className="h-12 w-12 rounded-2xl bg-secondary/60 flex items-center justify-center mx-auto mb-3">
-            <Users className="h-6 w-6 text-muted-foreground/50" />
+        <div className="py-20 px-4 text-center">
+          <div className="h-11 w-11 rounded-md border border-border bg-card flex items-center justify-center mx-auto mb-3">
+            <Users className="h-5 w-5 text-muted-foreground" />
           </div>
-          <h2 className="font-heading text-lg font-semibold">No customers yet</h2>
+          <h2 className="text-base font-semibold text-foreground">No customers yet</h2>
           <p className="text-sm text-muted-foreground mt-1 max-w-sm mx-auto">
-            Add your first customer profile, or create a request in Control Tower to auto-create CRM records by phone number.
+            Add your first customer profile, or log a request in the queue to auto-create CRM records by phone number.
           </p>
           <Button
             onClick={onCreateClick}
-            className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl gap-1.5 glow-accent"
+            className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md gap-1.5 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             New Customer
           </Button>
         </div>
       ) : filteredCustomers.length === 0 ? (
-        <div className="glass-card rounded-2xl p-10 text-center border border-border/50">
-          <h2 className="font-heading text-lg font-semibold text-foreground/80">
-            No matching customers
-          </h2>
+        <div className="py-20 px-4 text-center">
+          <h2 className="text-base font-semibold text-foreground">No matching customers</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Try another name, phone number, email, tag, or identity key.
           </p>
           <button
             type="button"
             onClick={clearFilters}
-            className="mt-4 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+            className="mt-4 text-sm font-medium text-primary hover:underline cursor-pointer"
           >
             Clear filters
           </button>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {filteredCustomers.map((customer) => (
-            <Link
-              key={customer.id}
-              to="/customers/$customerId"
-              params={{ customerId: customer.id }}
-              className="block glass-card card-elevated rounded-xl p-4 border border-border/60 hover:border-primary/35 transition-all"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="min-w-0 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-heading text-base font-semibold text-foreground truncate">
+        <div className="w-full pb-20">
+          {/* Desktop column header */}
+          <div className="hidden lg:grid lg:grid-cols-[240px_160px_1fr_92px_80px_124px_24px] gap-4 px-5 lg:px-8 py-2.5 border-b border-border bg-[var(--surface-subtle)] text-xs font-medium text-muted-foreground">
+            <div>Customer</div>
+            <div>Phone</div>
+            <div>Email &amp; Tags</div>
+            <div className="text-right">Open</div>
+            <div className="text-right">Calls</div>
+            <div className="text-right">Credit (CAD)</div>
+            <div />
+          </div>
+
+          <div className="divide-y divide-border bg-card border-b border-border">
+            {filteredCustomers.map((customer) => (
+              <Link
+                key={customer.id}
+                to="/customers/$customerId"
+                params={{ customerId: customer.id }}
+                className="block px-5 lg:px-8 py-3.5 transition-colors duration-150 bg-card even:bg-[var(--surface-row-alt)] hover:bg-[var(--surface-subtle)]"
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-[240px_160px_1fr_92px_80px_124px_24px] gap-2 lg:gap-4 lg:items-center">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-foreground truncate">
                       {customer.name}
-                    </span>
-                    <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-secondary/60 text-muted-foreground">
+                    </div>
+                    <div className="font-mono text-[11px] text-muted-foreground truncate mt-0.5">
                       {customer.identity_key}
-                    </span>
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    {customer.phone && (
-                      <span className="inline-flex items-center gap-1 tabular-nums">
-                        <Phone className="h-3 w-3 text-muted-foreground/60" />
-                        {formatPhone(customer.phone)}
-                      </span>
-                    )}
-                    {customer.email && (
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <Mail className="h-3 w-3 text-muted-foreground/60" />
+                  <div className="text-[13px] text-foreground/85 tabular-nums truncate">
+                    {customer.phone ? formatPhone(customer.phone) : '—'}
+                  </div>
+
+                  <div className="min-w-0 flex flex-wrap items-center gap-1.5">
+                    {customer.email ? (
+                      <span className="text-xs text-muted-foreground truncate mr-1">
                         {customer.email}
                       </span>
-                    )}
+                    ) : null}
+                    {(customer.tags ?? []).map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center rounded border border-border bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-foreground/80"
+                      >
+                        {tag}
+                      </span>
+                    ))}
                   </div>
 
-                  {customer.tags && customer.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {customer.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                  <div className="flex items-center gap-4 lg:contents text-xs tabular-nums">
+                    <div className="lg:text-right">
+                      <span
+                        className={cn(
+                          'font-medium',
+                          customer.open_tasks_count > 0
+                            ? 'text-[var(--state-open)]'
+                            : 'text-muted-foreground',
+                        )}
+                      >
+                        {customer.open_tasks_count}
+                        <span className="lg:hidden"> open</span>
+                      </span>
                     </div>
-                  )}
-                </div>
 
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums',
-                        customer.open_tasks_count > 0
-                          ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-                          : 'border-border/50 bg-secondary/40 text-muted-foreground',
-                      )}
-                    >
-                      <ClipboardList className="h-3.5 w-3.5" />
-                      {customer.open_tasks_count} open
-                    </span>
-
-                    <span className="hidden md:inline-flex items-center gap-1 rounded-lg border border-border/50 bg-secondary/40 px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">
-                      <PhoneCall className="h-3.5 w-3.5" />
+                    <div className="lg:text-right text-muted-foreground">
                       {customer.total_calls_count}
-                    </span>
+                      <span className="lg:hidden"> calls</span>
+                    </div>
 
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold tabular-nums',
-                        customer.credit_balance_cents > 0
-                          ? 'border-primary/30 bg-primary/10 text-primary'
-                          : 'border-border/50 bg-secondary/40 text-muted-foreground',
-                      )}
-                    >
-                      <Wallet className="h-3.5 w-3.5" />
-                      {formatCad(customer.credit_balance_cents)}
-                    </span>
+                    <div className="lg:text-right font-semibold ml-auto lg:ml-0">
+                      <span
+                        className={
+                          customer.credit_balance_cents > 0
+                            ? 'text-primary'
+                            : 'text-muted-foreground font-normal'
+                        }
+                      >
+                        {formatCad(customer.credit_balance_cents)}
+                      </span>
+                    </div>
                   </div>
 
-                  <ChevronRight className="h-4 w-4 text-muted-foreground/50 shrink-0" />
+                  <div className="hidden lg:flex justify-end">
+                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                  </div>
                 </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            ))}
+          </div>
         </div>
       )}
     </div>

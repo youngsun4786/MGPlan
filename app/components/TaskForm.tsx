@@ -465,7 +465,7 @@ export function TaskForm({
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground min-h-[44px] rounded-xl glow-accent"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground min-h-[40px] rounded-md cursor-pointer"
                   disabled={isSubmitting}
                 >
                   {isSubmitting

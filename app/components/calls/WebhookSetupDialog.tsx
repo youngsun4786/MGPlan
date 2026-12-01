@@ -145,7 +145,7 @@ export function WebhookSetupDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl glass-strong border border-border/70 max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-2xl bg-card border border-border max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg">
             <Webhook className="h-4 w-4 text-primary" />
@@ -178,7 +178,7 @@ export function WebhookSetupDialog({
                 onClick={() => copyText('url', webhookUrl)}
               >
                 {copiedKey === 'url' ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 text-[var(--state-success)]" />
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )}
@@ -254,7 +254,7 @@ export function WebhookSetupDialog({
                 onClick={() => copyText(activeTab, activeSnippet)}
               >
                 {copiedKey === activeTab ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 text-[var(--state-success)]" />
                 ) : (
                   <Terminal className="h-3.5 w-3.5" />
                 )}

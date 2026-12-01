@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
-import {
-  PhoneCall,
-  MessageCircle,
-  Wallet,
-  Store,
-  ClipboardList,
-  Sparkles,
-  User,
-} from 'lucide-react'
+import { User } from 'lucide-react'
 import { cn, formatRelativeTime } from '~/lib/utils'
 import {
   REQUEST_TYPE_LABELS,
@@ -30,30 +22,6 @@ const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
   open: 'in_progress',
   in_progress: 'done',
   done: 'open',
-}
-
-const SOURCE_BADGE_STYLES: Record<TaskSource, string> = {
-  phone_ai: 'bg-primary/15 text-primary border-primary/30',
-  kakaotalk: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  store_credit: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  walk_in: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-  manual: 'bg-secondary/60 text-muted-foreground border-border/50',
-  other: 'bg-secondary/50 text-muted-foreground border-border/40',
-}
-
-function SourceIcon({ source }: { source: TaskSource }) {
-  switch (source) {
-    case 'phone_ai':
-      return <PhoneCall className="h-3 w-3 shrink-0" />
-    case 'kakaotalk':
-      return <MessageCircle className="h-3 w-3 shrink-0" />
-    case 'store_credit':
-      return <Wallet className="h-3 w-3 shrink-0" />
-    case 'walk_in':
-      return <Store className="h-3 w-3 shrink-0" />
-    default:
-      return <ClipboardList className="h-3 w-3 shrink-0" />
-  }
 }
 
 interface TaskRowProps {
@@ -84,13 +52,14 @@ export function TaskRow({ task, onStatusChange, onEdit }: TaskRowProps) {
     }
   }
 
-  const accentClass = `accent-${task.status}` as const
   const source: TaskSource = task.source ?? 'manual'
   const updatedByLabel = task.staff?.display_name
     ? task.staff.display_name
     : task.last_updated_by === null
       ? 'AI Phone Agent'
       : 'Unknown'
+
+  const summaryOrNotes = task.summary || task.notes || task.service || null
 
   return (
     <div
@@ -105,30 +74,33 @@ export function TaskRow({ task, onStatusChange, onEdit }: TaskRowProps) {
       }}
       aria-label={`Edit task for ${task.client_name}`}
       className={cn(
-        'glass-card card-elevated rounded-xl mb-2.5 relative cursor-pointer',
-        accentClass,
+        'group cursor-pointer transition-colors duration-150 bg-card even:bg-[var(--surface-row-alt)] hover:bg-[var(--surface-subtle)]',
         isDone && 'opacity-40',
       )}
     >
-      <div className="relative z-[1] pl-4 pr-4 py-3.5">
-        {/* Top line: client name + channel badge + screenshot thumbnail + status badge */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0 flex-wrap">
-            <span className="text-[15px] font-semibold text-foreground truncate tracking-tight">
+      <div className="px-5 lg:px-8 py-3.5 grid grid-cols-[1fr_auto] lg:grid-cols-[16px_210px_136px_1fr_132px_118px] gap-x-3 gap-y-1.5 lg:gap-4 lg:items-center">
+        {/* Channel indicator dot (desktop col 1) */}
+        <div className="hidden lg:flex items-center justify-center">
+          <span
+            className={cn('h-2 w-2 rounded-full shrink-0', `channel-dot-${source}`)}
+            title={TASK_SOURCE_LABELS[source]}
+          />
+        </div>
+
+        {/* Customer + channel + updated meta */}
+        <div className="min-w-0 col-start-1 row-start-1 lg:col-start-auto lg:row-start-auto">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className={cn(
+                'lg:hidden h-2 w-2 rounded-full shrink-0',
+                `channel-dot-${source}`,
+              )}
+            />
+            <span className="text-sm font-semibold text-foreground truncate">
               {task.client_name}
             </span>
-            <span
-              data-testid="task-source-badge"
-              className={cn(
-                'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium leading-none shrink-0',
-                SOURCE_BADGE_STYLES[source],
-              )}
-            >
-              <SourceIcon source={source} />
-              <span>{TASK_SOURCE_LABELS[source]}</span>
-            </span>
             {task.screenshot_url && (
-              <span className="pointer-events-auto">
+              <span className="shrink-0">
                 <ScreenshotThumbnail
                   screenshotUrl={task.screenshot_url}
                   onView={() => setLightboxOpen(true)}
@@ -136,45 +108,56 @@ export function TaskRow({ task, onStatusChange, onEdit }: TaskRowProps) {
               </span>
             )}
           </div>
-          <span className="pointer-events-auto shrink-0">
-            <StatusBadge status={task.status} onClick={handleBadgeClick} />
-          </span>
+          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <span data-testid="task-source-badge" className="font-medium text-foreground/75">
+              {TASK_SOURCE_LABELS[source]}
+            </span>
+            <span>·</span>
+            <span className="truncate">
+              {updatedByLabel} · {formatRelativeTime(task.updated_at)}
+            </span>
+          </div>
         </div>
 
-        {/* AI / short summary snippet when present */}
-        {task.summary && (
-          <div className="mt-2 flex items-start gap-1.5 rounded-lg bg-primary/5 border border-primary/15 px-2.5 py-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-            <p className="text-xs text-foreground/85 leading-relaxed line-clamp-2">
-              {task.summary}
-            </p>
-          </div>
-        )}
+        {/* Phone (strict tabular column) */}
+        <div className="col-span-2 lg:col-span-1 text-[13px] text-foreground/80 tabular-nums truncate">
+          {task.phone}
+        </div>
 
-        {/* Bottom line: phone + request type + clickable customer link */}
-        <div className="flex flex-wrap items-center gap-2 mt-2">
-          <span className="text-sm text-muted-foreground tabular-nums">{task.phone}</span>
-          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground/60 px-2 py-0.5 rounded-md bg-secondary/40">
-            {REQUEST_TYPE_LABELS[task.request_type]}
-          </span>
+        {/* Summary / Notes + Customer link */}
+        <div className="col-span-2 lg:col-span-1 min-w-0 space-y-1">
+          {summaryOrNotes ? (
+            <p className="text-[13px] text-foreground/85 leading-snug line-clamp-2 max-w-[68ch]">
+              {summaryOrNotes}
+            </p>
+          ) : (
+            <span className="text-xs text-muted-foreground/70">No notes yet</span>
+          )}
           {task.customer_id && (
-            <a
-              href={`/customers/${task.customer_id}`}
-              onClick={handleCustomerClick}
-              aria-label={`View customer profile for ${task.customer?.name ?? task.client_name}`}
-              className="pointer-events-auto inline-flex items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20 transition-colors"
-            >
-              <User className="h-3 w-3" />
-              <span>{task.customer?.name ? task.customer.name : 'Customer'}</span>
-            </a>
+            <div>
+              <a
+                href={`/customers/${task.customer_id}`}
+                onClick={handleCustomerClick}
+                aria-label={`View customer profile for ${task.customer?.name ?? task.client_name}`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
+                <User className="h-3 w-3" />
+                <span>{task.customer?.name ? task.customer.name : 'Customer'}</span>
+              </a>
+            </div>
           )}
         </div>
 
-        {/* Last updated info */}
-        <div className="mt-1.5">
-          <span className="text-xs text-muted-foreground/50">
-            {updatedByLabel} · {formatRelativeTime(task.updated_at)}
+        {/* Request Type */}
+        <div className="col-span-2 lg:col-span-1">
+          <span className="text-xs font-medium text-muted-foreground">
+            {REQUEST_TYPE_LABELS[task.request_type]}
           </span>
+        </div>
+
+        {/* Single accessible trailing status button (top-right on mobile, col 6 on desktop) */}
+        <div className="col-start-2 row-start-1 justify-self-end self-start lg:col-start-auto lg:row-start-auto lg:self-center">
+          <StatusBadge status={task.status} onClick={handleBadgeClick} />
         </div>
       </div>
 

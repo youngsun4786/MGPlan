@@ -167,7 +167,7 @@ export function CreditLedgerDrawer({
               </DialogHeader>
 
               {/* Balance Card + Quick Actions */}
-              <div className="glass-card rounded-xl p-4 border border-primary/25 flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-[var(--surface-subtle)] rounded-md p-4 border border-border flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
                     Current CAD Balance · v{account.version}
@@ -284,7 +284,7 @@ export function CreditLedgerDrawer({
                   return (
                     <div
                       key={tx.id}
-                      className="glass-card rounded-xl p-3.5 border border-border/60 space-y-1.5"
+                      className="bg-card rounded-md p-3.5 border border-border space-y-1.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -298,7 +298,7 @@ export function CreditLedgerDrawer({
                         <div className="text-right shrink-0">
                           <div
                             className={`font-heading text-sm font-bold tabular-nums ${
-                              isPositive ? 'text-emerald-400' : 'text-rose-400'
+                              isPositive ? 'text-[var(--state-success)]' : 'text-[var(--state-danger)]'
                             }`}
                           >
                             {formatCad(tx.delta_cents, {

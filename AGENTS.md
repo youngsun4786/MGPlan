@@ -10,7 +10,7 @@ For **ALL UI building, component design, and frontend planning** in this reposit
 2. **Never write A2UI code from memory.** Before editing or adding A2UI components, read `node_modules/@a2ui/react/README.md` and verify exact exports from `@a2ui/react` and `@a2ui/web_core`.
 3. **Target A2UI Protocol v1.0** (`@a2ui/web_core/v1_0` or verified v1.0 entrypoints from the installed package). Never use deprecated `v0_8` paths.
 4. **Use the Maison A2UI Catalog** (`app/lib/a2ui/catalog.tsx` + `app/lib/a2ui/catalog.json`) and `<MaisonA2uiSurface />` (`app/components/a2ui/MaisonA2uiSurface.tsx`) for all declarative KPI strips, AI-generated summaries, call extractions, customer briefs, credit summaries, and any agent-driven surfaces.
-5. **Maintain Maison's design tokens**: All custom A2UI catalog components and surrounding shell/form UI must use Tailwind CSS v4 + shadcn/ui (`~/components/ui/`) + existing dark-first OKLCH glass tokens in `app/styles/globals.css`.
+5. **Maintain Maison's design tokens (`DESIGN.md`)**: All custom A2UI catalog components and surrounding shell/form UI must follow the daylight-first **Gallery Registrar** design system in `DESIGN.md` and `app/styles/globals.css` (Tailwind CSS v4 + shadcn/ui `~/components/ui/`, Geist Variable, `#fafafa`/`#f1f1ee`/`#ffffff`, `#1d4ed8` cobalt, 1px hairlines, `rounded-md` 6px geometry — never glassmorphism, neon glow, gradient text, sparkle icons, or thick colored left borders).
 
 ## 2. Domain Invariants
 

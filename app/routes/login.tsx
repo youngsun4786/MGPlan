@@ -44,78 +44,79 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center relative overflow-hidden">
-      {/* Background gradient mesh */}
-      <div className="absolute inset-0 bg-background" />
-      <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-primary/5 blur-[120px]" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-primary/8 blur-[100px]" />
+    <div className="min-h-screen bg-sidebar flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-[400px] bg-card border border-border rounded-md p-8">
+        <div className="flex items-baseline justify-between pb-6 border-b border-border">
+          <span className="text-lg font-semibold tracking-tight text-foreground">
+            Maison
+          </span>
+          <span className="text-xs text-muted-foreground">Studio Desk</span>
+        </div>
 
-      <div className="relative z-10 mx-4 w-full max-w-[420px]">
-        <div className="glass-strong rounded-2xl p-8">
-          {/* Logo mark */}
-          <div className="flex items-center gap-3 mb-8">
-            <div className="h-10 w-10 rounded-xl bg-primary/20 flex items-center justify-center glow-accent">
-              <span className="text-primary font-heading font-bold text-lg">M</span>
-            </div>
-            <div>
-              <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">Maison</h1>
-              <p className="text-xs text-muted-foreground tracking-wide uppercase">Task Board</p>
-            </div>
+        <h1 className="mt-6 text-xl font-semibold tracking-tight text-foreground">
+          Sign in
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Access customer requests, phone call logs, and CAD store credits.
+        </p>
+
+        {expired === 'true' && (
+          <div className="mt-4 rounded-md bg-[var(--state-danger-bg)] border border-[var(--state-danger-border)] px-3 py-2">
+            <p className="text-xs font-medium text-[var(--state-danger)]">
+              Your session expired. Please sign in again.
+            </p>
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className="mt-6 space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="login-email" className="text-xs font-medium text-foreground">
+              Email
+            </label>
+            <Input
+              id="login-email"
+              name="email"
+              type="email"
+              placeholder="staff@maison.ca"
+              required
+              className="h-10 bg-card border-input rounded-md"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="login-password" className="text-xs font-medium text-foreground">
+              Password
+            </label>
+            <Input
+              id="login-password"
+              name="password"
+              type="password"
+              placeholder="••••••••"
+              required
+              className="h-10 bg-card border-input rounded-md"
+            />
           </div>
 
-          <h2 className="font-heading text-2xl font-semibold tracking-tight">Welcome back</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Sign in to your account</p>
-
-          {expired === 'true' && (
-            <div className="mt-4 rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2">
-              <p className="text-sm text-destructive">Your session expired. Please sign in again.</p>
+          {error && (
+            <div className="rounded-md bg-[var(--state-danger-bg)] border border-[var(--state-danger-border)] px-3 py-2">
+              <p className="text-xs font-medium text-[var(--state-danger)]">{error}</p>
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-sm text-muted-foreground">Email</label>
-              <Input
-                name="email"
-                type="email"
-                placeholder="you@example.com"
-                required
-                className="h-11 bg-secondary/50 border-border/50 text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-primary/50 focus-visible:border-primary/30 rounded-xl"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm text-muted-foreground">Password</label>
-              <Input
-                name="password"
-                type="password"
-                placeholder="••••••••"
-                required
-                className="h-11 bg-secondary/50 border-border/50 text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-primary/50 focus-visible:border-primary/30 rounded-xl"
-              />
-            </div>
+          <Button
+            type="submit"
+            disabled={loading}
+            className="h-10 w-full rounded-md bg-primary text-primary-foreground font-medium hover:bg-primary/90 cursor-pointer"
+          >
+            {loading ? 'Signing in...' : 'Sign In'}
+          </Button>
+        </form>
 
-            {error && (
-              <div className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2">
-                <p className="text-sm text-destructive">{error}</p>
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              disabled={loading}
-              className="h-11 w-full rounded-xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all glow-accent"
-            >
-              {loading ? 'Signing in...' : 'Sign In'}
-            </Button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            Don't have an account?{' '}
-            <Link to="/signup" className="font-medium text-primary hover:text-primary/80 transition-colors">
-              Create one
-            </Link>
-          </p>
-        </div>
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Need a staff account?{' '}
+          <Link to="/signup" className="font-medium text-primary hover:underline">
+            Create one
+          </Link>
+        </p>
       </div>
     </div>
   )

@@ -43,12 +43,10 @@ function CustomerDetailPage() {
   const [deleteCustomerOpen, setDeleteCustomerOpen] = useState(false)
   const [isDeletingCustomer, setIsDeletingCustomer] = useState(false)
 
-  // Task modal state
   const [taskFormOpen, setTaskFormOpen] = useState(false)
   const [taskFormMode, setTaskFormMode] = useState<'create' | 'edit'>('create')
   const [editingTask, setEditingTask] = useState<TaskWithStaff | undefined>(undefined)
 
-  // Task delete state
   const [deleteTaskOpen, setDeleteTaskOpen] = useState(false)
   const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null)
   const [isDeletingTask, setIsDeletingTask] = useState(false)
@@ -59,18 +57,18 @@ function CustomerDetailPage() {
 
   if (!detail) {
     return (
-      <main className="max-w-[960px] mx-auto w-full px-4 py-12">
-        <div className="glass-card rounded-2xl p-10 text-center border border-border/60 space-y-3">
-          <div className="h-12 w-12 rounded-2xl bg-secondary/60 flex items-center justify-center mx-auto">
-            <UserX className="h-6 w-6 text-muted-foreground/60" />
+      <main className="px-5 lg:px-8 py-12 max-w-[960px]">
+        <div className="bg-card border border-border rounded-md p-10 text-center space-y-3">
+          <div className="h-11 w-11 rounded-md border border-border bg-secondary flex items-center justify-center mx-auto">
+            <UserX className="h-5 w-5 text-muted-foreground" />
           </div>
-          <h1 className="font-heading text-xl font-semibold">Customer not found</h1>
+          <h1 className="text-lg font-semibold text-foreground">Customer not found</h1>
           <p className="text-sm text-muted-foreground">
             This customer record may have been removed or the link is invalid.
           </p>
           <Link
             to="/customers"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 pt-1"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline pt-1"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Customers
@@ -145,7 +143,7 @@ function CustomerDetailPage() {
   }
 
   return (
-    <main className="max-w-[960px] mx-auto w-full px-4 py-5">
+    <main className="flex flex-col min-h-full">
       <CustomerDetailView
         detail={detail}
         tasks={tasks}
@@ -190,7 +188,7 @@ function CustomerDetailPage() {
       />
 
       <Dialog open={deleteCustomerOpen} onOpenChange={setDeleteCustomerOpen}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="sm:max-w-sm bg-card border border-border">
           <DialogHeader>
             <DialogTitle>Delete customer?</DialogTitle>
             <DialogDescription>
@@ -200,7 +198,7 @@ function CustomerDetailPage() {
           <DialogFooter className="flex-row justify-end gap-2">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               onClick={() => setDeleteCustomerOpen(false)}
               disabled={isDeletingCustomer}
             >

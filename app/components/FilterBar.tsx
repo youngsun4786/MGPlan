@@ -1,6 +1,6 @@
+import { useState } from 'react'
 import { cn } from '~/lib/utils'
-import { Search, ArrowUpDown, X } from 'lucide-react'
-import { BELOW_HEADER_TOP_CLASS } from '~/lib/layout'
+import { Search, ArrowUpDown, X, SlidersHorizontal } from 'lucide-react'
 import {
   TASK_STATUS_LABELS,
   REQUEST_TYPE_LABELS,
@@ -24,30 +24,6 @@ interface FilterBarProps {
   hasActiveFilters: boolean
 }
 
-const STATUS_COLORS: Record<TaskStatus, { active: string; inactive: string }> = {
-  open: {
-    active: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-    inactive: 'bg-transparent text-muted-foreground border-border/50 hover:border-border',
-  },
-  in_progress: {
-    active: 'bg-primary/20 text-primary border-primary/30',
-    inactive: 'bg-transparent text-muted-foreground border-border/50 hover:border-border',
-  },
-  done: {
-    active: 'bg-muted text-foreground border-border',
-    inactive: 'bg-transparent text-muted-foreground border-border/50 hover:border-border',
-  },
-}
-
-const SOURCE_ACTIVE_COLORS: Record<TaskSource, string> = {
-  phone_ai: 'bg-primary/20 text-primary border-primary/40',
-  kakaotalk: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  store_credit: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  walk_in: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-  manual: 'bg-foreground text-background border-foreground',
-  other: 'bg-foreground text-background border-foreground',
-}
-
 export function FilterBar({
   filters,
   toggleStatus,
@@ -60,43 +36,48 @@ export function FilterBar({
   clearAll,
   hasActiveFilters,
 }: FilterBarProps) {
+  const [moreOpen, setMoreOpen] = useState(false)
   const sortLabel = filters.sortDirection === 'asc' ? 'Oldest first' : 'Newest first'
+  const extraCount =
+    filters.requestTypes.size +
+    (filters.dateFrom ? 1 : 0) +
+    (filters.dateTo ? 1 : 0)
 
   return (
-    <div
-      className={cn(
-        'sticky',
-        BELOW_HEADER_TOP_CLASS,
-        'md:top-0 z-[5] glass border-b border-border/30',
-      )}
-    >
-      <div className="max-w-[960px] mx-auto px-4 py-3 space-y-2.5">
-        {/* Search bar */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/40 pointer-events-none" />
-          <input
-            type="text"
-            value={filters.search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, phone, or summary..."
-            aria-label="Search by client name or phone"
-            className="w-full text-base pl-9 pr-3 py-2.5 rounded-xl bg-secondary/50 border border-border/30 text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/30 transition-all"
-          />
-        </div>
+    <div className="sticky top-14 md:top-0 z-[5] bg-background border-b border-border">
+      <div className="px-5 lg:px-8 py-3 space-y-2.5">
+        {/* Primary single-row toolbar */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Search */}
+          <div className="relative flex-1 min-w-[200px] max-w-[320px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              value={filters.search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search client, phone, or summary..."
+              aria-label="Search by client name or phone"
+              className="w-full h-8.5 text-sm pl-8.5 pr-3 rounded-md bg-card border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
+            />
+          </div>
 
-        {/* Status chips + sort + clear */}
-        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-secondary/20 px-2.5 py-2">
-          <div role="group" aria-label="Filter by status" className="flex items-center gap-2">
+          {/* Segmented status filter */}
+          <div
+            role="group"
+            aria-label="Filter by status"
+            className="inline-flex rounded-md border border-input bg-card divide-x divide-border overflow-hidden"
+          >
             {(Object.keys(TASK_STATUS_LABELS) as TaskStatus[]).map((status) => {
               const isActive = filters.statuses.has(status)
-              const colors = STATUS_COLORS[status]
               return (
                 <button
                   key={status}
                   type="button"
                   className={cn(
-                    'px-3 py-1.5 rounded-lg text-sm font-medium border transition-all',
-                    isActive ? colors.active : colors.inactive,
+                    'px-2.5 h-8.5 text-xs font-medium transition-colors cursor-pointer',
+                    isActive
+                      ? 'bg-foreground text-background'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60',
                   )}
                   aria-pressed={isActive}
                   onClick={() => toggleStatus(status)}
@@ -107,40 +88,12 @@ export function FilterBar({
             })}
           </div>
 
-          <div className="h-5 w-px bg-border/30" />
-
-          <button
-            type="button"
-            onClick={toggleSort}
-            aria-label={sortLabel}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-all"
-          >
-            <ArrowUpDown className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{sortLabel}</span>
-          </button>
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearAll}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-destructive/80 hover:text-destructive hover:bg-destructive/10 transition-all"
-            >
-              <X className="h-3 w-3" />
-              Clear
-            </button>
-          )}
-        </div>
-
-        {/* Channel / Source chips */}
-        {toggleSource && (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-secondary/20 px-2.5 py-2">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground/60 pr-1">
-              Channel
-            </span>
+          {/* Channel / Source segmented group */}
+          {toggleSource && (
             <div
               role="group"
               aria-label="Filter by channel"
-              className="flex flex-wrap items-center gap-1.5"
+              className="inline-flex flex-wrap rounded-md border border-input bg-card divide-x divide-border overflow-hidden"
             >
               {(Object.keys(TASK_SOURCE_LABELS) as TaskSource[]).map((source) => {
                 const isActive = filters.sources?.has(source) ?? false
@@ -149,75 +102,125 @@ export function FilterBar({
                     key={source}
                     type="button"
                     className={cn(
-                      'px-2.5 py-1 rounded-md text-xs font-medium border transition-all',
+                      'px-2.5 h-8.5 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer',
                       isActive
-                        ? SOURCE_ACTIVE_COLORS[source]
-                        : 'bg-transparent text-muted-foreground/70 border-border/30 hover:border-border/60',
+                        ? 'bg-foreground text-background'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60',
                     )}
                     aria-pressed={isActive}
                     onClick={() => toggleSource(source)}
                   >
-                    {TASK_SOURCE_LABELS[source]}
+                    <span
+                      className={cn(
+                        'h-1.5 w-1.5 rounded-full shrink-0',
+                        isActive ? 'bg-background' : `channel-dot-${source}`,
+                      )}
+                    />
+                    <span>{TASK_SOURCE_LABELS[source]}</span>
                   </button>
                 )
               })}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Request type + Date range */}
-        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-secondary/20 px-2.5 py-2">
-          <div
-            role="group"
-            aria-label="Filter by request type"
-            className="flex flex-wrap items-center gap-1.5"
-          >
-            {(Object.keys(REQUEST_TYPE_LABELS) as RequestType[]).map((type) => {
-              const isActive = filters.requestTypes.has(type)
-              return (
-                <button
-                  key={type}
-                  type="button"
-                  className={cn(
-                    'px-2.5 py-1 rounded-md text-xs font-medium border transition-all',
-                    isActive
-                      ? 'bg-foreground text-background border-foreground'
-                      : 'bg-transparent text-muted-foreground/70 border-border/30 hover:border-border/60',
-                  )}
-                  aria-pressed={isActive}
-                  onClick={() => toggleRequestType(type)}
-                >
-                  {REQUEST_TYPE_LABELS[type]}
-                </button>
-              )
-            })}
-          </div>
+          {/* Right-side utility controls */}
+          <div className="flex items-center gap-1.5 ml-auto">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((v) => !v)}
+              aria-expanded={moreOpen}
+              className={cn(
+                'inline-flex items-center gap-1.5 h-8.5 px-2.5 rounded-md border text-xs font-medium transition-colors cursor-pointer',
+                moreOpen || extraCount > 0
+                  ? 'border-foreground bg-secondary text-foreground'
+                  : 'border-input bg-card text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Type &amp; Date</span>
+              {extraCount > 0 && (
+                <span className="tabular-nums font-semibold text-primary">
+                  ({extraCount})
+                </span>
+              )}
+            </button>
 
-          <div className="h-4 w-px bg-border/30" />
+            <button
+              type="button"
+              onClick={toggleSort}
+              aria-label={sortLabel}
+              className="inline-flex items-center gap-1 h-8.5 px-2.5 rounded-md border border-input bg-card text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            >
+              <ArrowUpDown className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{sortLabel}</span>
+            </button>
 
-          <div className="flex items-center gap-2 text-xs text-muted-foreground/60">
-            <label className="flex items-center gap-1">
-              From
-              <input
-                type="date"
-                value={filters.dateFrom ?? ''}
-                onChange={(e) => setDateFrom(e.target.value || null)}
-                aria-label="Filter from date"
-                className="text-base px-2 py-1 rounded-md bg-secondary/30 border border-border/30 text-foreground text-xs"
-              />
-            </label>
-            <label className="flex items-center gap-1">
-              To
-              <input
-                type="date"
-                value={filters.dateTo ?? ''}
-                onChange={(e) => setDateTo(e.target.value || null)}
-                aria-label="Filter to date"
-                className="text-base px-2 py-1 rounded-md bg-secondary/30 border border-border/30 text-foreground text-xs"
-              />
-            </label>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="inline-flex items-center gap-1 h-8.5 px-2.5 rounded-md text-xs font-medium text-destructive hover:bg-[var(--state-danger-bg)] transition-colors cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+                Clear
+              </button>
+            )}
           </div>
         </div>
+
+        {/* Collapsible secondary filters: Request Type & Date Range */}
+        {moreOpen && (
+          <div className="flex flex-wrap items-center gap-3 pt-2.5 border-t border-border">
+            <div
+              role="group"
+              aria-label="Filter by request type"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {(Object.keys(REQUEST_TYPE_LABELS) as RequestType[]).map((type) => {
+                const isActive = filters.requestTypes.has(type)
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    className={cn(
+                      'px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer',
+                      isActive
+                        ? 'bg-foreground text-background border-foreground'
+                        : 'bg-card text-muted-foreground border-input hover:text-foreground',
+                    )}
+                    aria-pressed={isActive}
+                    onClick={() => toggleRequestType(type)}
+                  >
+                    {REQUEST_TYPE_LABELS[type]}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="flex items-center gap-2 text-xs text-muted-foreground ml-auto">
+              <label className="flex items-center gap-1.5">
+                From
+                <input
+                  type="date"
+                  value={filters.dateFrom ?? ''}
+                  onChange={(e) => setDateFrom(e.target.value || null)}
+                  aria-label="Filter from date"
+                  className="h-7.5 px-2 rounded-md bg-card border border-input text-foreground text-xs tabular-nums"
+                />
+              </label>
+              <label className="flex items-center gap-1.5">
+                To
+                <input
+                  type="date"
+                  value={filters.dateTo ?? ''}
+                  onChange={(e) => setDateTo(e.target.value || null)}
+                  aria-label="Filter to date"
+                  className="h-7.5 px-2 rounded-md bg-card border border-input text-foreground text-xs tabular-nums"
+                />
+              </label>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

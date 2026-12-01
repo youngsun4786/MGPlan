@@ -9,19 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthIndexRouteImport } from './routes/_auth/index'
-import { Route as AuthCustomersRouteImport } from './routes/_auth/customers'
-import { Route as AuthCreditsRouteImport } from './routes/_auth/credits'
 import { Route as AuthCallsRouteImport } from './routes/_auth/calls'
-import { Route as ApiWebhooksCallsRouteImport } from './routes/api/webhooks/calls'
+import { Route as AuthCreditsRouteImport } from './routes/_auth/credits'
+import { Route as AuthCustomersRouteImport } from './routes/_auth/customers'
 import { Route as AuthCustomersCustomerIdRouteImport } from './routes/_auth/customers.$customerId'
+import { Route as ApiWebhooksCallsRouteImport } from './routes/api/webhooks/calls'
 
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -29,8 +28,9 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/_auth',
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
@@ -38,9 +38,9 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthRoute,
 } as any)
-const AuthCustomersRoute = AuthCustomersRouteImport.update({
-  id: '/customers',
-  path: '/customers',
+const AuthCallsRoute = AuthCallsRouteImport.update({
+  id: '/calls',
+  path: '/calls',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthCreditsRoute = AuthCreditsRouteImport.update({
@@ -48,20 +48,20 @@ const AuthCreditsRoute = AuthCreditsRouteImport.update({
   path: '/credits',
   getParentRoute: () => AuthRoute,
 } as any)
-const AuthCallsRoute = AuthCallsRouteImport.update({
-  id: '/calls',
-  path: '/calls',
+const AuthCustomersRoute = AuthCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
   getParentRoute: () => AuthRoute,
-} as any)
-const ApiWebhooksCallsRoute = ApiWebhooksCallsRouteImport.update({
-  id: '/api/webhooks/calls',
-  path: '/api/webhooks/calls',
-  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCustomersCustomerIdRoute = AuthCustomersCustomerIdRouteImport.update({
   id: '/$customerId',
   path: '/$customerId',
   getParentRoute: () => AuthCustomersRoute,
+} as any)
+const ApiWebhooksCallsRoute = ApiWebhooksCallsRouteImport.update({
+  id: '/api/webhooks/calls',
+  path: '/api/webhooks/calls',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -139,11 +139,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -153,11 +153,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_auth': {
-      id: '/_auth'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthRouteImport
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth/': {
@@ -167,11 +167,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthIndexRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_auth/customers': {
-      id: '/_auth/customers'
-      path: '/customers'
-      fullPath: '/customers'
-      preLoaderRoute: typeof AuthCustomersRouteImport
+    '/_auth/calls': {
+      id: '/_auth/calls'
+      path: '/calls'
+      fullPath: '/calls'
+      preLoaderRoute: typeof AuthCallsRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/credits': {
@@ -181,19 +181,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCreditsRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_auth/calls': {
-      id: '/_auth/calls'
-      path: '/calls'
-      fullPath: '/calls'
-      preLoaderRoute: typeof AuthCallsRouteImport
+    '/_auth/customers': {
+      id: '/_auth/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof AuthCustomersRouteImport
       parentRoute: typeof AuthRoute
-    }
-    '/api/webhooks/calls': {
-      id: '/api/webhooks/calls'
-      path: '/api/webhooks/calls'
-      fullPath: '/api/webhooks/calls'
-      preLoaderRoute: typeof ApiWebhooksCallsRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/_auth/customers/$customerId': {
       id: '/_auth/customers/$customerId'
@@ -201,6 +194,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/customers/$customerId'
       preLoaderRoute: typeof AuthCustomersCustomerIdRouteImport
       parentRoute: typeof AuthCustomersRoute
+    }
+    '/api/webhooks/calls': {
+      id: '/api/webhooks/calls'
+      path: '/api/webhooks/calls'
+      fullPath: '/api/webhooks/calls'
+      preLoaderRoute: typeof ApiWebhooksCallsRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
