@@ -50,7 +50,7 @@ export default defineConfig({
       srcDirectory: 'app',
     }),
     viteReact(),
-    nitro(),
+    process.env.VITEST !== 'true' && nitro(),
   ].filter(Boolean),
   test: {
     globals: true,

@@ -39,7 +39,7 @@ export const fetchTasks = createServerFn({ method: 'GET' }).handler(async () => 
   const { data, error } = await supabase
     .from('tasks')
     .select(
-      'id, client_name, phone, service, preferred_datetime, notes, request_type, status, created_by, last_updated_by, created_at, updated_at, screenshot_url, staff!tasks_last_updated_by_fkey(display_name)',
+      'id, client_name, phone, service, preferred_datetime, notes, summary, request_type, source, customer_id, call_record_id, status, created_by, last_updated_by, created_at, updated_at, screenshot_url, staff!tasks_last_updated_by_fkey(display_name)',
     )
     .order('created_at', { ascending: true })
 

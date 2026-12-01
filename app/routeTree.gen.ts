@@ -13,6 +13,9 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AuthIndexRouteImport } from './routes/_auth/index'
+import { Route as AuthCustomersRouteImport } from './routes/_auth/customers'
+import { Route as AuthCreditsRouteImport } from './routes/_auth/credits'
+import { Route as AuthCallsRouteImport } from './routes/_auth/calls'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -33,15 +36,36 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthCustomersRoute = AuthCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthCreditsRoute = AuthCreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthCallsRoute = AuthCallsRouteImport.update({
+  id: '/calls',
+  path: '/calls',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthIndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/calls': typeof AuthCallsRoute
+  '/credits': typeof AuthCreditsRoute
+  '/customers': typeof AuthCustomersRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/calls': typeof AuthCallsRoute
+  '/credits': typeof AuthCreditsRoute
+  '/customers': typeof AuthCustomersRoute
   '/': typeof AuthIndexRoute
 }
 export interface FileRoutesById {
@@ -49,14 +73,25 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/_auth/calls': typeof AuthCallsRoute
+  '/_auth/credits': typeof AuthCreditsRoute
+  '/_auth/customers': typeof AuthCustomersRoute
   '/_auth/': typeof AuthIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/signup'
+  fullPaths: '/' | '/login' | '/signup' | '/calls' | '/credits' | '/customers'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/signup' | '/'
-  id: '__root__' | '/_auth' | '/login' | '/signup' | '/_auth/'
+  to: '/login' | '/signup' | '/calls' | '/credits' | '/customers' | '/'
+  id:
+    | '__root__'
+    | '/_auth'
+    | '/login'
+    | '/signup'
+    | '/_auth/calls'
+    | '/_auth/credits'
+    | '/_auth/customers'
+    | '/_auth/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,14 +130,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthIndexRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/customers': {
+      id: '/_auth/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof AuthCustomersRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/credits': {
+      id: '/_auth/credits'
+      path: '/credits'
+      fullPath: '/credits'
+      preLoaderRoute: typeof AuthCreditsRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/calls': {
+      id: '/_auth/calls'
+      path: '/calls'
+      fullPath: '/calls'
+      preLoaderRoute: typeof AuthCallsRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
 interface AuthRouteChildren {
+  AuthCallsRoute: typeof AuthCallsRoute
+  AuthCreditsRoute: typeof AuthCreditsRoute
+  AuthCustomersRoute: typeof AuthCustomersRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthCallsRoute: AuthCallsRoute,
+  AuthCreditsRoute: AuthCreditsRoute,
+  AuthCustomersRoute: AuthCustomersRoute,
   AuthIndexRoute: AuthIndexRoute,
 }
 

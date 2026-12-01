@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maison.local/catalogs/control-tower/v1/catalog.json",
+  "catalogId": "https://maison.local/catalogs/control-tower/v1/catalog.json",
+  "protocolVersion": "1.0",
+  "title": "Maison Control Tower Catalog",
+  "components": {
+    "KpiGrid": {
+      "type": "object",
+      "description": "Responsive grid layout for KPI metric cards.",
+      "properties": {
+        "component": { "const": "KpiGrid" },
+        "columns": { "type": "number" },
+        "children": { "$ref": "common_types.json#/$defs/ChildList" }
+      },
+      "required": ["component", "children"]
+    },
+    "KpiMetricCard": {
+      "type": "object",
+      "description": "Displays a single control-tower KPI metric with optional click action.",
+      "properties": {
+        "component": { "const": "KpiMetricCard" },
+        "label": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "value": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "sublabel": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "tone": { "type": "string", "enum": ["default", "teal", "amber", "rose"] },
+        "onSelect": { "$ref": "common_types.json#/$defs/Action" }
+      },
+      "required": ["component", "label", "value"]
+    },
+    "MaisonStatusBadge": {
+      "type": "object",
+      "description": "Displays a Maison status pill badge.",
+      "properties": {
+        "component": { "const": "MaisonStatusBadge" },
+        "label": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "tone": {
+          "type": "string",
+          "enum": ["open", "in_progress", "done", "info", "warning", "success", "danger"]
+        }
+      },
+      "required": ["component", "label", "tone"]
+    },
+    "CallSummaryCard": {
+      "type": "object",
+      "description": "Displays an AI-analyzed work phone call summary and extracted task details.",
+      "properties": {
+        "component": { "const": "CallSummaryCard" },
+        "direction": { "type": "string", "enum": ["inbound", "outbound"] },
+        "callerName": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "callerPhone": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "durationLabel": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "summary": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "intent": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "status": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "onOpenTask": { "$ref": "common_types.json#/$defs/Action" },
+        "onOpenCustomer": { "$ref": "common_types.json#/$defs/Action" }
+      },
+      "required": ["component", "direction", "callerPhone", "summary"]
+    },
+    "CreditBalanceCard": {
+      "type": "object",
+      "description": "Displays a customer's CAD store credit balance and quick actions.",
+      "properties": {
+        "component": { "const": "CreditBalanceCard" },
+        "customerName": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "balanceFormatted": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "onboarding", "active", "paused", "depleted"]
+        },
+        "statusLabel": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "lastActivity": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "onAddCredit": { "$ref": "common_types.json#/$defs/Action" },
+        "onRedeemCredit": { "$ref": "common_types.json#/$defs/Action" },
+        "onViewHistory": { "$ref": "common_types.json#/$defs/Action" }
+      },
+      "required": ["component", "customerName", "balanceFormatted", "status", "statusLabel"]
+    },
+    "CustomerBriefCard": {
+      "type": "object",
+      "description": "Displays a 360-degree summary brief for a Maison CRM customer.",
+      "properties": {
+        "component": { "const": "CustomerBriefCard" },
+        "customerName": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "phone": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "email": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "identityKey": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "openTasksCount": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "totalCallsCount": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "creditBalanceFormatted": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "notes": { "$ref": "common_types.json#/$defs/DynamicString" }
+      },
+      "required": ["component", "customerName", "identityKey"]
+    },
+    "ActionNotice": {
+      "type": "object",
+      "description": "Displays an informational or warning callout notice.",
+      "properties": {
+        "component": { "const": "ActionNotice" },
+        "title": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "message": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "tone": { "type": "string", "enum": ["info", "warning", "success", "danger"] }
+      },
+      "required": ["component", "title", "message"]
+    }
+  },
+  "$defs": {
+    "anyComponent": {
+      "oneOf": [
+        { "$ref": "#/components/KpiGrid" },
+        { "$ref": "#/components/KpiMetricCard" },
+        { "$ref": "#/components/MaisonStatusBadge" },
+        { "$ref": "#/components/CallSummaryCard" },
+        { "$ref": "#/components/CreditBalanceCard" },
+        { "$ref": "#/components/CustomerBriefCard" },
+        { "$ref": "#/components/ActionNotice" }
+      ],
+      "discriminator": { "propertyName": "component" }
+    },
+    "anyFunction": { "not": {} }
+  }
+}

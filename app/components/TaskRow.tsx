@@ -35,28 +35,23 @@ export function TaskRow({ task, onStatusChange, onEdit }: TaskRowProps) {
 
   return (
     <div
+      role="button"
+      tabIndex={0}
+      onClick={() => onEdit(task)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onEdit(task)
+        }
+      }}
+      aria-label={`Edit task for ${task.client_name}`}
       className={cn(
-        'glass-card card-elevated rounded-xl mb-2.5 relative',
+        'glass-card card-elevated rounded-xl mb-2.5 relative cursor-pointer',
         accentClass,
         isDone && 'opacity-40',
       )}
     >
-      {/* Clickable overlay for the row — opens edit form */}
-      <div
-        role="button"
-        tabIndex={0}
-        className="absolute inset-0 rounded-xl cursor-pointer -z-0"
-        onClick={() => onEdit(task)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onEdit(task)
-          }
-        }}
-        aria-label={`Edit task for ${task.client_name}`}
-      />
-
-      <div className="relative z-[1] pointer-events-none pl-4 pr-4 py-3.5">
+      <div className="relative z-[1] pl-4 pr-4 py-3.5">
         {/* Top line: client name + screenshot thumbnail + status badge */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 truncate">

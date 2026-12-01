@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { getCurrentUser } from '~/server/auth'
+import { AppShell } from '~/components/AppShell'
 
 export const Route = createFileRoute('/_auth')({
   beforeLoad: async () => {
@@ -13,5 +14,10 @@ export const Route = createFileRoute('/_auth')({
 })
 
 function AuthLayout() {
-  return <Outlet />
+  const { user } = Route.useRouteContext()
+  return (
+    <AppShell user={user}>
+      <Outlet />
+    </AppShell>
+  )
 }

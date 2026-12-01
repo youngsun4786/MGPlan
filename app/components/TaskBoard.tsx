@@ -35,7 +35,9 @@ export function TaskBoard({ initialTasks, onEditTask, filters, onClearFilters }:
 
   // Helper to enrich a raw task payload with staff display_name from cache
   function enrichWithStaff(rawTask: Task): TaskWithStaff {
-    const displayName = staffMapRef.current.get(rawTask.last_updated_by)
+    const displayName = rawTask.last_updated_by
+      ? staffMapRef.current.get(rawTask.last_updated_by)
+      : undefined
     return {
       ...rawTask,
       staff: displayName ? { display_name: displayName } : null,
@@ -47,30 +49,32 @@ export function TaskBoard({ initialTasks, onEditTask, filters, onClearFilters }:
       .channel('tasks:all')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, async (payload) => {
         if (payload.eventType === 'INSERT') {
-          const newTask = enrichWithStaff(payload.new as Task)
+          const rawTask = payload.new as Task
+          const newTask = enrichWithStaff(rawTask)
           // If staff not in cache, fetch it
-          if (!newTask.staff) {
+          if (!newTask.staff && rawTask.last_updated_by) {
             const { data } = await supabaseBrowserClient
               .from('staff')
               .select('display_name')
-              .eq('id', (payload.new as Task).last_updated_by)
+              .eq('id', rawTask.last_updated_by)
               .single()
             if (data) {
-              staffMapRef.current.set((payload.new as Task).last_updated_by, data.display_name)
+              staffMapRef.current.set(rawTask.last_updated_by, data.display_name)
               newTask.staff = { display_name: data.display_name }
             }
           }
           setTasks((prev) => [...prev, newTask])
         } else if (payload.eventType === 'UPDATE') {
-          const updatedTask = enrichWithStaff(payload.new as Task)
-          if (!updatedTask.staff) {
+          const rawTask = payload.new as Task
+          const updatedTask = enrichWithStaff(rawTask)
+          if (!updatedTask.staff && rawTask.last_updated_by) {
             const { data } = await supabaseBrowserClient
               .from('staff')
               .select('display_name')
-              .eq('id', (payload.new as Task).last_updated_by)
+              .eq('id', rawTask.last_updated_by)
               .single()
             if (data) {
-              staffMapRef.current.set((payload.new as Task).last_updated_by, data.display_name)
+              staffMapRef.current.set(rawTask.last_updated_by, data.display_name)
               updatedTask.staff = { display_name: data.display_name }
             }
           }
