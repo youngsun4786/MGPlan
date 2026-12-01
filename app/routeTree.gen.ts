@@ -16,6 +16,8 @@ import { Route as AuthIndexRouteImport } from './routes/_auth/index'
 import { Route as AuthCustomersRouteImport } from './routes/_auth/customers'
 import { Route as AuthCreditsRouteImport } from './routes/_auth/credits'
 import { Route as AuthCallsRouteImport } from './routes/_auth/calls'
+import { Route as ApiWebhooksCallsRouteImport } from './routes/api/webhooks/calls'
+import { Route as AuthCustomersCustomerIdRouteImport } from './routes/_auth/customers.$customerId'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -51,6 +53,16 @@ const AuthCallsRoute = AuthCallsRouteImport.update({
   path: '/calls',
   getParentRoute: () => AuthRoute,
 } as any)
+const ApiWebhooksCallsRoute = ApiWebhooksCallsRouteImport.update({
+  id: '/api/webhooks/calls',
+  path: '/api/webhooks/calls',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCustomersCustomerIdRoute = AuthCustomersCustomerIdRouteImport.update({
+  id: '/$customerId',
+  path: '/$customerId',
+  getParentRoute: () => AuthCustomersRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthIndexRoute
@@ -58,15 +70,19 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/calls': typeof AuthCallsRoute
   '/credits': typeof AuthCreditsRoute
-  '/customers': typeof AuthCustomersRoute
+  '/customers': typeof AuthCustomersRouteWithChildren
+  '/customers/$customerId': typeof AuthCustomersCustomerIdRoute
+  '/api/webhooks/calls': typeof ApiWebhooksCallsRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/calls': typeof AuthCallsRoute
   '/credits': typeof AuthCreditsRoute
-  '/customers': typeof AuthCustomersRoute
+  '/customers': typeof AuthCustomersRouteWithChildren
   '/': typeof AuthIndexRoute
+  '/customers/$customerId': typeof AuthCustomersCustomerIdRoute
+  '/api/webhooks/calls': typeof ApiWebhooksCallsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -75,14 +91,32 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_auth/calls': typeof AuthCallsRoute
   '/_auth/credits': typeof AuthCreditsRoute
-  '/_auth/customers': typeof AuthCustomersRoute
+  '/_auth/customers': typeof AuthCustomersRouteWithChildren
   '/_auth/': typeof AuthIndexRoute
+  '/_auth/customers/$customerId': typeof AuthCustomersCustomerIdRoute
+  '/api/webhooks/calls': typeof ApiWebhooksCallsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/signup' | '/calls' | '/credits' | '/customers'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/calls'
+    | '/credits'
+    | '/customers'
+    | '/customers/$customerId'
+    | '/api/webhooks/calls'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/signup' | '/calls' | '/credits' | '/customers' | '/'
+  to:
+    | '/login'
+    | '/signup'
+    | '/calls'
+    | '/credits'
+    | '/customers'
+    | '/'
+    | '/customers/$customerId'
+    | '/api/webhooks/calls'
   id:
     | '__root__'
     | '/_auth'
@@ -92,12 +126,15 @@ export interface FileRouteTypes {
     | '/_auth/credits'
     | '/_auth/customers'
     | '/_auth/'
+    | '/_auth/customers/$customerId'
+    | '/api/webhooks/calls'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
+  ApiWebhooksCallsRoute: typeof ApiWebhooksCallsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -151,20 +188,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallsRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/api/webhooks/calls': {
+      id: '/api/webhooks/calls'
+      path: '/api/webhooks/calls'
+      fullPath: '/api/webhooks/calls'
+      preLoaderRoute: typeof ApiWebhooksCallsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/customers/$customerId': {
+      id: '/_auth/customers/$customerId'
+      path: '/$customerId'
+      fullPath: '/customers/$customerId'
+      preLoaderRoute: typeof AuthCustomersCustomerIdRouteImport
+      parentRoute: typeof AuthCustomersRoute
+    }
   }
 }
+
+interface AuthCustomersRouteChildren {
+  AuthCustomersCustomerIdRoute: typeof AuthCustomersCustomerIdRoute
+}
+
+const AuthCustomersRouteChildren: AuthCustomersRouteChildren = {
+  AuthCustomersCustomerIdRoute: AuthCustomersCustomerIdRoute,
+}
+
+const AuthCustomersRouteWithChildren = AuthCustomersRoute._addFileChildren(
+  AuthCustomersRouteChildren,
+)
 
 interface AuthRouteChildren {
   AuthCallsRoute: typeof AuthCallsRoute
   AuthCreditsRoute: typeof AuthCreditsRoute
-  AuthCustomersRoute: typeof AuthCustomersRoute
+  AuthCustomersRoute: typeof AuthCustomersRouteWithChildren
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthCallsRoute: AuthCallsRoute,
   AuthCreditsRoute: AuthCreditsRoute,
-  AuthCustomersRoute: AuthCustomersRoute,
+  AuthCustomersRoute: AuthCustomersRouteWithChildren,
   AuthIndexRoute: AuthIndexRoute,
 }
 
@@ -174,6 +237,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
+  ApiWebhooksCallsRoute: ApiWebhooksCallsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
