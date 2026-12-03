@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   XCircle,
+  Mail,
 } from 'lucide-react'
 import { cn } from '~/lib/utils'
 
@@ -488,6 +489,142 @@ export const ActionNoticeComponent = createComponentImplementation(
   },
 )
 
+const EmailSummaryCardApi = {
+  name: 'EmailSummaryCard',
+  schema: z.object({
+    senderName: CommonSchemas.DynamicString.optional(),
+    senderEmail: CommonSchemas.DynamicString,
+    subject: CommonSchemas.DynamicString,
+    receivedLabel: CommonSchemas.DynamicString.optional(),
+    categoryLabel: CommonSchemas.DynamicString.optional(),
+    triageStatus: z.enum(['task_created', 'skipped', 'promoted', 'failed']),
+    triageLabel: CommonSchemas.DynamicString.optional(),
+    summary: CommonSchemas.DynamicString,
+    relevanceReason: CommonSchemas.DynamicString.optional(),
+    confidenceLabel: CommonSchemas.DynamicString.optional(),
+    onOpenTask: CommonSchemas.Action.optional(),
+    onPromoteToTask: CommonSchemas.Action.optional(),
+    onOpenCustomer: CommonSchemas.Action.optional(),
+  }),
+}
+
+const EMAIL_TRIAGE_BADGE_STYLE: Record<string, string> = {
+  task_created:
+    'bg-[var(--state-success-bg)] text-[var(--state-success)] border-[var(--state-success-border)]',
+  promoted:
+    'bg-[var(--state-progress-bg)] text-[var(--state-progress)] border-[var(--state-progress-border)]',
+  skipped:
+    'bg-[var(--state-done-bg)] text-[var(--state-done)] border-[var(--state-done-border)]',
+  failed:
+    'bg-[var(--state-danger-bg)] text-[var(--state-danger)] border-[var(--state-danger-border)]',
+}
+
+export const EmailSummaryCardComponent = createComponentImplementation(
+  EmailSummaryCardApi,
+  ({ props }) => {
+    const status = props.triageStatus ?? 'skipped'
+    const isTask = status === 'task_created' || status === 'promoted'
+
+    return (
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div
+              className={cn(
+                'h-8 w-8 rounded-md border flex items-center justify-center shrink-0 mt-0.5',
+                isTask
+                  ? 'bg-[var(--state-progress-bg)] border-[var(--state-progress-border)] text-[var(--state-progress)]'
+                  : 'bg-secondary border-border text-muted-foreground',
+              )}
+            >
+              <Mail className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-foreground truncate">
+                {String(props.subject || '(No Subject)')}
+              </div>
+              <div className="text-xs text-muted-foreground truncate">
+                <span className="font-medium text-foreground/80">
+                  {String(props.senderName || props.senderEmail || 'Unknown Sender')}
+                </span>
+                {props.senderName && props.senderEmail ? (
+                  <span> · {String(props.senderEmail)}</span>
+                ) : null}
+                {props.receivedLabel ? (
+                  <span className="tabular-nums"> · {String(props.receivedLabel)}</span>
+                ) : null}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            {props.categoryLabel ? (
+              <span className="inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-foreground">
+                {String(props.categoryLabel)}
+              </span>
+            ) : null}
+            <span
+              className={cn(
+                'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
+                EMAIL_TRIAGE_BADGE_STYLE[status] ?? EMAIL_TRIAGE_BADGE_STYLE.skipped,
+              )}
+            >
+              {String(props.triageLabel || status)}
+            </span>
+            {props.confidenceLabel ? (
+              <span className="text-[11px] text-muted-foreground tabular-nums">
+                {String(props.confidenceLabel)}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <p className="text-sm text-foreground leading-relaxed max-w-[72ch]">
+          {String(props.summary ?? '')}
+        </p>
+
+        {props.relevanceReason ? (
+          <p className="text-xs text-muted-foreground max-w-[72ch]">
+            {String(props.relevanceReason)}
+          </p>
+        ) : null}
+
+        {(props.onOpenTask || props.onPromoteToTask || props.onOpenCustomer) && (
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            {props.onOpenTask && (
+              <button
+                type="button"
+                onClick={() => void props.onOpenTask?.()}
+                className="text-xs font-medium text-primary hover:underline cursor-pointer"
+              >
+                Open in queue →
+              </button>
+            )}
+            {props.onPromoteToTask && (
+              <button
+                type="button"
+                onClick={() => void props.onPromoteToTask?.()}
+                className="rounded-md border border-border bg-card hover:bg-secondary text-foreground px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
+              >
+                + Promote to Request
+              </button>
+            )}
+            {props.onOpenCustomer && (
+              <button
+                type="button"
+                onClick={() => void props.onOpenCustomer?.()}
+                className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
+              >
+                Open customer profile →
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    )
+  },
+)
+
 export const maisonCatalog = new Catalog<ReactCatalogComponent>(
   MAISON_CATALOG_ID,
   '1.0',
@@ -499,5 +636,6 @@ export const maisonCatalog = new Catalog<ReactCatalogComponent>(
     CreditBalanceCardComponent,
     CustomerBriefCardComponent,
     ActionNoticeComponent,
+    EmailSummaryCardComponent,
   ],
 )

@@ -13,7 +13,7 @@ import type { Database } from '~/lib/database.types'
 import { findOrCreateCustomerByPhone } from '~/server/customers'
 
 const TASK_SELECT_COLUMNS =
-  'id, client_name, phone, service, preferred_datetime, notes, summary, request_type, source, customer_id, call_record_id, status, created_by, last_updated_by, created_at, updated_at, screenshot_url'
+  'id, client_name, phone, service, preferred_datetime, notes, summary, request_type, source, customer_id, call_record_id, email_record_id, status, created_by, last_updated_by, created_at, updated_at, screenshot_url'
 
 // Ensure staff record exists for the authenticated user (handles Dashboard-created users)
 async function ensureStaffRecord(
@@ -49,7 +49,7 @@ export const fetchTasks = createServerFn({ method: 'GET' }).handler(async () => 
   const { data, error } = await supabase
     .from('tasks')
     .select(
-      `${TASK_SELECT_COLUMNS}, staff!tasks_last_updated_by_fkey(display_name), customer:customers!tasks_customer_id_fkey(id, name)`,
+      `${TASK_SELECT_COLUMNS}, staff!tasks_last_updated_by_fkey(display_name), customer:customers!tasks_customer_id_fkey(id, name), email_record:email_records!tasks_email_record_id_fkey(id, sender_email, subject, category)`,
     )
     .order('created_at', { ascending: true })
 

@@ -224,13 +224,15 @@
 
 /* Channel indicator dots — consistent across Queue, Customers, Calls, Credits */
 @layer utilities {
-  .channel-dot-phone_ai {
+  .channel-dot-phone_ai,
+  .channel-dot-gmail {
     background-color: var(--state-progress);
   }
   .channel-dot-kakaotalk {
     background-color: var(--state-open);
   }
-  .channel-dot-store_credit {
+  .channel-dot-store_credit,
+  .channel-dot-website_form {
     background-color: var(--state-success);
   }
   .channel-dot-manual,

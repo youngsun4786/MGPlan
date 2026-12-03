@@ -20,9 +20,9 @@ For **ALL UI building, component design, and frontend planning** in this reposit
   - `public.customers` MUST retain its immutable `identity_key` column matching `^[a-z0-9][a-z0-9_-]{2,63}$` so `~/Developer/wallet-generator` can attach directly to `public.customers(id)` in a later merge.
   - Do NOT create tables named `customer_balances`, `ledger_transactions`, `wallet_passes`, `wallet_links`, `sheet_sources`, `sheet_row_imports`, `sheet_events`, `wallet_outbox_effects`, `redemption_receipts`, or `sheet_redemption_effects` — those table names are reserved for the `wallet-generator` merge. Pre-merge store credits live in `store_credit_accounts` and `store_credit_transactions`.
 - **Security Boundaries**:
-  - Never prefix server secrets (`SUPABASE_SERVICE_ROLE_KEY`, `PHONE_AGENT_WEBHOOK_SECRET`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) with `VITE_`.
+  - Never prefix server secrets (`SUPABASE_SERVICE_ROLE_KEY`, `PHONE_AGENT_WEBHOOK_SECRET`, `CRON_SECRET`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) with `VITE_`.
   - Authenticated app server functions (`app/server/*.ts`) MUST validate `supabase.auth.getUser()` on every handler.
-  - Webhook routes (`app/routes/api/webhooks/*`) MUST verify `PHONE_AGENT_WEBHOOK_SECRET` using timing-safe comparison and use `getSupabaseAdminClient()`.
+  - Webhook routes (`app/routes/api/webhooks/*`) and cron routes (`app/routes/api/cron/*`) MUST verify their shared secret (`PHONE_AGENT_WEBHOOK_SECRET` / `CRON_SECRET`) using timing-safe comparison and use `getSupabaseAdminClient()`.
 
 ## 3. Commands & Verification
 

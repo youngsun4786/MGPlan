@@ -61,6 +61,9 @@ export function applyFilters(
       (t) =>
         t.client_name.toLowerCase().includes(query) ||
         t.phone.toLowerCase().includes(query) ||
+        (t.email_record?.sender_email
+          ? t.email_record.sender_email.toLowerCase().includes(query)
+          : false) ||
         (t.summary ? t.summary.toLowerCase().includes(query) : false),
     )
   }

@@ -16,6 +16,7 @@ function mockTask(overrides: Partial<TaskWithStaff> = {}): TaskWithStaff {
     source: 'manual',
     customer_id: null,
     call_record_id: null,
+    email_record_id: null,
     status: 'open',
     created_by: 'user-1',
     last_updated_by: 'user-1',

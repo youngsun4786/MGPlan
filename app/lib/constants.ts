@@ -11,6 +11,7 @@ export const REQUEST_TYPE = {
   CHANGE_THERAPIST: 'change_therapist',
   STORE_CREDIT: 'store_credit',
   INQUIRY: 'inquiry',
+  PURCHASE_ORDER: 'purchase_order',
   OTHER: 'other',
 } as const
 export type RequestType = (typeof REQUEST_TYPE)[keyof typeof REQUEST_TYPE]
@@ -21,9 +22,40 @@ export const TASK_SOURCE = {
   KAKAOTALK: 'kakaotalk',
   STORE_CREDIT: 'store_credit',
   WALK_IN: 'walk_in',
+  GMAIL: 'gmail',
+  WEBSITE_FORM: 'website_form',
   OTHER: 'other',
 } as const
 export type TaskSource = (typeof TASK_SOURCE)[keyof typeof TASK_SOURCE]
+
+export const EMAIL_CATEGORY = {
+  WEBSITE_FORM: 'website_form',
+  CUSTOMER_BOOKING: 'customer_booking',
+  CUSTOMER_INQUIRY: 'customer_inquiry',
+  STORE_CREDIT: 'store_credit',
+  PURCHASE_ORDER: 'purchase_order',
+  VENDOR_OPS: 'vendor_ops',
+  NON_BUSINESS: 'non_business',
+} as const
+export type EmailCategory = (typeof EMAIL_CATEGORY)[keyof typeof EMAIL_CATEGORY]
+
+export const EMAIL_TRIAGE_STATUS = {
+  TASK_CREATED: 'task_created',
+  SKIPPED: 'skipped',
+  PROMOTED: 'promoted',
+  FAILED: 'failed',
+} as const
+export type EmailTriageStatus =
+  (typeof EMAIL_TRIAGE_STATUS)[keyof typeof EMAIL_TRIAGE_STATUS]
+
+export const EMAIL_SWEEP_STATUS = {
+  RUNNING: 'running',
+  COMPLETED: 'completed',
+  PARTIAL: 'partial',
+  FAILED: 'failed',
+} as const
+export type EmailSweepStatus =
+  (typeof EMAIL_SWEEP_STATUS)[keyof typeof EMAIL_SWEEP_STATUS]
 
 export const CALL_DIRECTION = {
   INBOUND: 'inbound',
@@ -66,6 +98,7 @@ export const REQUEST_TYPE_LABELS: Record<RequestType, string> = {
   change_therapist: 'Change Therapist',
   store_credit: 'Store Credit',
   inquiry: 'Inquiry',
+  purchase_order: 'Purchase Order',
   other: 'Other',
 }
 
@@ -81,7 +114,33 @@ export const TASK_SOURCE_LABELS: Record<TaskSource, string> = {
   kakaotalk: 'KakaoTalk',
   store_credit: 'Store Credit',
   walk_in: 'Walk-in',
+  gmail: 'Email',
+  website_form: 'Website Form',
   other: 'Other',
+}
+
+export const EMAIL_CATEGORY_LABELS: Record<EmailCategory, string> = {
+  website_form: 'Website Form',
+  customer_booking: 'Customer Booking',
+  customer_inquiry: 'Customer Inquiry',
+  store_credit: 'Store Credit',
+  purchase_order: 'Purchase Order',
+  vendor_ops: 'Vendor / Ops',
+  non_business: 'Non-Business',
+}
+
+export const EMAIL_TRIAGE_STATUS_LABELS: Record<EmailTriageStatus, string> = {
+  task_created: 'Task Created',
+  skipped: 'Skipped',
+  promoted: 'Promoted',
+  failed: 'Failed',
+}
+
+export const EMAIL_SWEEP_STATUS_LABELS: Record<EmailSweepStatus, string> = {
+  running: 'Running',
+  completed: 'Completed',
+  partial: 'Partial',
+  failed: 'Failed',
 }
 
 export const CALL_DIRECTION_LABELS: Record<CallDirection, string> = {

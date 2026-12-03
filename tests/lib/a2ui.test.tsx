@@ -7,6 +7,8 @@ import {
   buildCallSummarySurface,
   buildStoreCreditsKpiSurface,
   buildCreditAccountSurface,
+  buildEmailSweepsKpiSurface,
+  buildEmailSummarySurface,
 } from '~/lib/a2ui/surfaces'
 
 describe('Maison A2UI v1.0 catalog and renderer', () => {
@@ -115,6 +117,48 @@ describe('Maison A2UI v1.0 catalog and renderer', () => {
       expect.objectContaining({
         name: 'add_credit',
         context: { accountId: 'acc-1' },
+      }),
+    )
+  })
+
+  it('renders Email Sweeps KPI & EmailSummaryCard surfaces with promote action', () => {
+    const p = createMaisonA2uiProcessor()
+    const kpiMsgs = buildEmailSweepsKpiSurface({
+      sweptToday: 12,
+      tasksCreatedToday: 4,
+      skippedToday: 8,
+      lastSweepLabel: '10m ago',
+      lastSweepStatus: 'completed',
+    })
+    expect(p.processMessagesWithErrors(kpiMsgs)).toEqual([])
+
+    const emailMsgs = buildEmailSummarySurface({
+      id: 'email-1',
+      sender_name: 'Claire Wu',
+      sender_email: 'claire@example.com',
+      subject: 'Sunday hours question',
+      received_label: '5m ago',
+      category: 'non_business',
+      triage_status: 'skipped',
+      summary: 'Asked about Sunday evening availability.',
+      relevance_reason: 'Below confidence threshold.',
+      confidence: 0.52,
+      task_id: null,
+      customer_id: null,
+    })
+    expect(p.processMessagesWithErrors(emailMsgs)).toEqual([])
+    p.dispose()
+
+    const onAction = vi.fn()
+    render(<MaisonA2uiSurface messages={emailMsgs} onAction={onAction} />)
+    expect(screen.getByText('Sunday hours question')).toBeInTheDocument()
+    expect(screen.getByText('Asked about Sunday evening availability.')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText('+ Promote to Request'))
+    expect(onAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'promote_to_task',
+        context: { emailRecordId: 'email-1' },
       }),
     )
   })

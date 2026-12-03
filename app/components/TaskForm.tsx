@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { z } from 'zod'
+import { z } from 'zod'
 import { createTaskSchema } from '~/lib/schemas'
 import { createTask, updateTask } from '~/server/tasks'
 import { uploadScreenshot } from '~/server/screenshot'
@@ -96,6 +96,10 @@ function getDefaults(
   return { ...emptyDefaults }
 }
 
+const editEmailTaskSchema = createTaskSchema.extend({
+  phone: z.string().trim(),
+})
+
 export function TaskForm({
   mode,
   task,
@@ -106,6 +110,10 @@ export function TaskForm({
   customers,
   initialCustomer,
 }: TaskFormProps) {
+  const allowBlankPhone =
+    mode === 'edit' &&
+    (task?.source === 'gmail' || task?.source === 'website_form')
+
   const {
     register,
     handleSubmit,
@@ -115,7 +123,7 @@ export function TaskForm({
     setValue,
     getValues,
   } = useForm<TaskFormValues>({
-    resolver: zodResolver(createTaskSchema),
+    resolver: zodResolver(allowBlankPhone ? editEmailTaskSchema : createTaskSchema),
     defaultValues: getDefaults(task, initialCustomer),
   })
 

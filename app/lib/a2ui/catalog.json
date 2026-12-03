@@ -103,6 +103,30 @@
         "tone": { "type": "string", "enum": ["info", "warning", "success", "danger"] }
       },
       "required": ["component", "title", "message"]
+    },
+    "EmailSummaryCard": {
+      "type": "object",
+      "description": "Displays an AI-triaged Gmail message summary with task/promote actions.",
+      "properties": {
+        "component": { "const": "EmailSummaryCard" },
+        "senderName": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "senderEmail": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "subject": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "receivedLabel": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "categoryLabel": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "triageStatus": {
+          "type": "string",
+          "enum": ["task_created", "skipped", "promoted", "failed"]
+        },
+        "triageLabel": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "summary": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "relevanceReason": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "confidenceLabel": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "onOpenTask": { "$ref": "common_types.json#/$defs/Action" },
+        "onPromoteToTask": { "$ref": "common_types.json#/$defs/Action" },
+        "onOpenCustomer": { "$ref": "common_types.json#/$defs/Action" }
+      },
+      "required": ["component", "senderEmail", "subject", "triageStatus", "summary"]
     }
   },
   "$defs": {
@@ -114,7 +138,8 @@
         { "$ref": "#/components/CallSummaryCard" },
         { "$ref": "#/components/CreditBalanceCard" },
         { "$ref": "#/components/CustomerBriefCard" },
-        { "$ref": "#/components/ActionNotice" }
+        { "$ref": "#/components/ActionNotice" },
+        { "$ref": "#/components/EmailSummaryCard" }
       ],
       "discriminator": { "propertyName": "component" }
     },

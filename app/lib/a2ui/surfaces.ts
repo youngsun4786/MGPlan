@@ -3,9 +3,15 @@ import { MAISON_CATALOG_ID } from './catalog'
 import { formatCad } from '~/lib/currency'
 import {
   CALL_PROCESSING_STATUS_LABELS,
+  EMAIL_CATEGORY_LABELS,
+  EMAIL_SWEEP_STATUS_LABELS,
+  EMAIL_TRIAGE_STATUS_LABELS,
   STORE_CREDIT_STATUS_LABELS,
   type CallDirection,
   type CallProcessingStatus,
+  type EmailCategory,
+  type EmailSweepStatus,
+  type EmailTriageStatus,
   type StoreCreditStatus,
 } from '~/lib/constants'
 
@@ -393,6 +399,193 @@ export function buildCreditAccountSurface(
           balanceFormatted: formatCad(account.balanceCents, { showCode: true }),
           statusLabel: STORE_CREDIT_STATUS_LABELS[account.status],
           lastActivity: account.lastActivity ?? '',
+        },
+      },
+    },
+  ]
+}
+
+export interface EmailSweepsKpiInput {
+  sweptToday: number
+  tasksCreatedToday: number
+  skippedToday: number
+  lastSweepLabel: string
+  lastSweepStatus: EmailSweepStatus | null
+}
+
+export function buildEmailSweepsKpiSurface(
+  stats: EmailSweepsKpiInput,
+): ProcessableMessage[] {
+  const surfaceId = 'email-sweeps-kpis'
+  const lastSweepSub = stats.lastSweepStatus
+    ? `Status: ${EMAIL_SWEEP_STATUS_LABELS[stats.lastSweepStatus]}`
+    : 'Scheduled every 30 min'
+
+  return [
+    {
+      version: '1.0',
+      createSurface: {
+        surfaceId,
+        catalogId: MAISON_CATALOG_ID,
+      },
+    },
+    {
+      version: '1.0',
+      updateComponents: {
+        surfaceId,
+        components: [
+          {
+            id: 'root',
+            component: 'KpiGrid',
+            columns: 4,
+            children: ['em_swept', 'em_created', 'em_skipped', 'em_last'],
+          },
+          {
+            id: 'em_swept',
+            component: 'KpiMetricCard',
+            label: 'Swept Today',
+            value: { '@path': '/sweptToday' },
+            sublabel: 'Gmail messages triaged',
+            tone: 'default',
+            onSelect: {
+              event: { name: 'filter_triage', context: { status: 'all' } },
+            },
+          },
+          {
+            id: 'em_created',
+            component: 'KpiMetricCard',
+            label: 'Tasks Created',
+            value: { '@path': '/tasksCreatedToday' },
+            sublabel: 'Added to Requests Queue',
+            tone: 'teal',
+            onSelect: {
+              event: { name: 'filter_triage', context: { status: 'task_created' } },
+            },
+          },
+          {
+            id: 'em_skipped',
+            component: 'KpiMetricCard',
+            label: 'Skipped Noise',
+            value: { '@path': '/skippedToday' },
+            sublabel: 'Click to audit or promote',
+            tone: 'amber',
+            onSelect: {
+              event: { name: 'filter_triage', context: { status: 'skipped' } },
+            },
+          },
+          {
+            id: 'em_last',
+            component: 'KpiMetricCard',
+            label: 'Last Sweep',
+            value: { '@path': '/lastSweepLabel' },
+            sublabel: { '@path': '/lastSweepSub' },
+            tone: stats.lastSweepStatus === 'failed' ? 'rose' : 'default',
+          },
+        ],
+      },
+    },
+    {
+      version: '1.0',
+      updateDataModel: {
+        surfaceId,
+        path: '/',
+        value: {
+          sweptToday: String(stats.sweptToday),
+          tasksCreatedToday: String(stats.tasksCreatedToday),
+          skippedToday: String(stats.skippedToday),
+          lastSweepLabel: stats.lastSweepLabel,
+          lastSweepSub,
+        },
+      },
+    },
+  ]
+}
+
+export interface EmailSummarySurfaceInput {
+  id: string
+  sender_name?: string | null
+  sender_email: string
+  subject: string
+  received_label?: string | null
+  category: EmailCategory
+  triage_status: EmailTriageStatus
+  summary?: string | null
+  relevance_reason?: string | null
+  confidence?: number | null
+  task_id?: string | null
+  customer_id?: string | null
+}
+
+export function buildEmailSummarySurface(
+  record: EmailSummarySurfaceInput,
+): ProcessableMessage[] {
+  const surfaceId = `email-summary-${record.id}`
+  const card: Record<string, unknown> = {
+    id: 'root',
+    component: 'EmailSummaryCard',
+    senderName: { '@path': '/senderName' },
+    senderEmail: { '@path': '/senderEmail' },
+    subject: { '@path': '/subject' },
+    receivedLabel: { '@path': '/receivedLabel' },
+    categoryLabel: { '@path': '/categoryLabel' },
+    triageStatus: record.triage_status,
+    triageLabel: { '@path': '/triageLabel' },
+    summary: { '@path': '/summary' },
+    relevanceReason: { '@path': '/relevanceReason' },
+    confidenceLabel: { '@path': '/confidenceLabel' },
+  }
+
+  if (record.task_id) {
+    card.onOpenTask = {
+      event: { name: 'open_task', context: { taskId: record.task_id } },
+    }
+  } else {
+    card.onPromoteToTask = {
+      event: { name: 'promote_to_task', context: { emailRecordId: record.id } },
+    }
+  }
+
+  if (record.customer_id) {
+    card.onOpenCustomer = {
+      event: { name: 'open_customer', context: { customerId: record.customer_id } },
+    }
+  }
+
+  const confidenceLabel =
+    typeof record.confidence === 'number' && Number.isFinite(record.confidence)
+      ? `${Math.round(record.confidence * 100)}%`
+      : ''
+
+  return [
+    {
+      version: '1.0',
+      createSurface: {
+        surfaceId,
+        catalogId: MAISON_CATALOG_ID,
+      },
+    },
+    {
+      version: '1.0',
+      updateComponents: {
+        surfaceId,
+        components: [card],
+      },
+    },
+    {
+      version: '1.0',
+      updateDataModel: {
+        surfaceId,
+        path: '/',
+        value: {
+          senderName: record.sender_name ?? '',
+          senderEmail: record.sender_email,
+          subject: record.subject || '(No Subject)',
+          receivedLabel: record.received_label ?? '',
+          categoryLabel: EMAIL_CATEGORY_LABELS[record.category],
+          triageLabel: EMAIL_TRIAGE_STATUS_LABELS[record.triage_status],
+          summary: record.summary || record.subject || 'Email triaged by Maison Gmail sweep.',
+          relevanceReason: record.relevance_reason ?? '',
+          confidenceLabel,
         },
       },
     },

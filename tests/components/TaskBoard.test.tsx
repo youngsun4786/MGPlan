@@ -54,6 +54,7 @@ const mockTask = {
   source: 'manual' as const,
   customer_id: null,
   call_record_id: null,
+  email_record_id: null,
   status: 'open' as const,
   created_by: 'u1',
   last_updated_by: 'u1',

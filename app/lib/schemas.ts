@@ -6,6 +6,7 @@ export const requestTypeEnum = z.enum([
   'change_therapist',
   'store_credit',
   'inquiry',
+  'purchase_order',
   'other',
 ])
 
@@ -17,7 +18,26 @@ export const taskSourceEnum = z.enum([
   'kakaotalk',
   'store_credit',
   'walk_in',
+  'gmail',
+  'website_form',
   'other',
+])
+
+export const emailCategoryEnum = z.enum([
+  'website_form',
+  'customer_booking',
+  'customer_inquiry',
+  'store_credit',
+  'purchase_order',
+  'vendor_ops',
+  'non_business',
+])
+
+export const emailTriageStatusEnum = z.enum([
+  'task_created',
+  'skipped',
+  'promoted',
+  'failed',
 ])
 
 export const callDirectionEnum = z.enum(['inbound', 'outbound'])
@@ -58,7 +78,7 @@ export type CreateTaskInput = z.infer<typeof createTaskSchema>
 export const updateTaskSchema = z.object({
   id: z.string().uuid(),
   client_name: z.string().trim().min(1, 'Client name is required').optional(),
-  phone: z.string().trim().min(1, 'Phone number is required').optional(),
+  phone: z.string().trim().optional(),
   service: z.string().trim().optional(),
   preferred_datetime: z.string().nullable().optional(),
   notes: z.string().trim().optional(),
@@ -216,3 +236,31 @@ export const sheetImportBatchSchema = z.object({
 })
 
 export type SheetImportRowInput = z.infer<typeof sheetImportRowSchema>
+
+// Gmail Sweep & Business-Email Triage schemas
+export const emailClassificationSchema = z.object({
+  is_business_relevant: z.boolean(),
+  category: emailCategoryEnum,
+  confidence: z.number().min(0).max(1),
+  relevance_reason: z.string().trim().min(1),
+  summary: z.string().trim().min(1),
+  request_type: requestTypeEnum,
+  client_name: z.string().trim().nullable().optional().default(null),
+  client_email: z.string().trim().nullable().optional().default(null),
+  client_phone: z.string().trim().nullable().optional().default(null),
+  service: z.string().trim().nullable().optional().default(null),
+  preferred_datetime: z.string().trim().nullable().optional().default(null),
+  action_items: z.array(z.string().trim().min(1)).optional().default([]),
+})
+
+export type EmailClassificationPayload = z.infer<typeof emailClassificationSchema>
+
+export const promoteEmailSchema = z.object({
+  emailRecordId: z.string().uuid(),
+})
+
+export const manualSweepOptionsSchema = z
+  .object({
+    maxMessages: z.number().int().min(1).max(50).optional(),
+  })
+  .optional()

@@ -153,6 +153,168 @@ export type Database = {
           },
         ]
       }
+      email_records: {
+        Row: {
+          a2ui_messages: Json | null
+          attachment_names: string[]
+          body_text: string | null
+          category: Database['public']['Enums']['email_category']
+          confidence: number | null
+          created_at: string
+          customer_id: string | null
+          error_message: string | null
+          extracted_data: Json | null
+          gmail_message_id: string
+          gmail_thread_id: string | null
+          has_attachments: boolean
+          id: string
+          is_business_relevant: boolean
+          received_at: string
+          relevance_reason: string | null
+          reply_to: string | null
+          sender_email: string
+          sender_name: string | null
+          snippet: string | null
+          subject: string
+          summary: string | null
+          sweep_run_id: string | null
+          task_id: string | null
+          triage_status: Database['public']['Enums']['email_triage_status']
+          updated_at: string
+        }
+        Insert: {
+          a2ui_messages?: Json | null
+          attachment_names?: string[]
+          body_text?: string | null
+          category?: Database['public']['Enums']['email_category']
+          confidence?: number | null
+          created_at?: string
+          customer_id?: string | null
+          error_message?: string | null
+          extracted_data?: Json | null
+          gmail_message_id: string
+          gmail_thread_id?: string | null
+          has_attachments?: boolean
+          id?: string
+          is_business_relevant?: boolean
+          received_at?: string
+          relevance_reason?: string | null
+          reply_to?: string | null
+          sender_email: string
+          sender_name?: string | null
+          snippet?: string | null
+          subject?: string
+          summary?: string | null
+          sweep_run_id?: string | null
+          task_id?: string | null
+          triage_status?: Database['public']['Enums']['email_triage_status']
+          updated_at?: string
+        }
+        Update: {
+          a2ui_messages?: Json | null
+          attachment_names?: string[]
+          body_text?: string | null
+          category?: Database['public']['Enums']['email_category']
+          confidence?: number | null
+          created_at?: string
+          customer_id?: string | null
+          error_message?: string | null
+          extracted_data?: Json | null
+          gmail_message_id?: string
+          gmail_thread_id?: string | null
+          has_attachments?: boolean
+          id?: string
+          is_business_relevant?: boolean
+          received_at?: string
+          relevance_reason?: string | null
+          reply_to?: string | null
+          sender_email?: string
+          sender_name?: string | null
+          snippet?: string | null
+          subject?: string
+          summary?: string | null
+          sweep_run_id?: string | null
+          task_id?: string | null
+          triage_status?: Database['public']['Enums']['email_triage_status']
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'email_records_sweep_run_id_fkey'
+            columns: ['sweep_run_id']
+            isOneToOne: false
+            referencedRelation: 'email_sweep_runs'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'email_records_customer_id_fkey'
+            columns: ['customer_id']
+            isOneToOne: false
+            referencedRelation: 'customers'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'email_records_task_id_fkey'
+            columns: ['task_id']
+            isOneToOne: false
+            referencedRelation: 'tasks'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      email_sweep_runs: {
+        Row: {
+          error_count: number
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          messages_scanned: number
+          query_used: string
+          skipped_count: number
+          started_at: string
+          status: Database['public']['Enums']['email_sweep_status']
+          tasks_created: number
+          trigger_type: string
+          triggered_by: string | null
+        }
+        Insert: {
+          error_count?: number
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          messages_scanned?: number
+          query_used?: string
+          skipped_count?: number
+          started_at?: string
+          status?: Database['public']['Enums']['email_sweep_status']
+          tasks_created?: number
+          trigger_type: string
+          triggered_by?: string | null
+        }
+        Update: {
+          error_count?: number
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          messages_scanned?: number
+          query_used?: string
+          skipped_count?: number
+          started_at?: string
+          status?: Database['public']['Enums']['email_sweep_status']
+          tasks_created?: number
+          trigger_type?: string
+          triggered_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'email_sweep_runs_triggered_by_fkey'
+            columns: ['triggered_by']
+            isOneToOne: false
+            referencedRelation: 'staff'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       push_subscriptions: {
         Row: {
           auth: string
@@ -331,6 +493,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           customer_id: string | null
+          email_record_id: string | null
           id: string
           last_updated_by: string | null
           notes: string | null
@@ -350,10 +513,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
+          email_record_id?: string | null
           id?: string
           last_updated_by?: string | null
           notes?: string | null
-          phone: string
+          phone?: string
           preferred_datetime?: string | null
           request_type: Database['public']['Enums']['request_type']
           screenshot_url?: string | null
@@ -369,6 +533,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
+          email_record_id?: string | null
           id?: string
           last_updated_by?: string | null
           notes?: string | null
@@ -411,6 +576,13 @@ export type Database = {
             referencedRelation: 'call_records'
             referencedColumns: ['id']
           },
+          {
+            foreignKeyName: 'tasks_email_record_id_fkey'
+            columns: ['email_record_id']
+            isOneToOne: false
+            referencedRelation: 'email_records'
+            referencedColumns: ['id']
+          },
         ]
       }
     }
@@ -439,12 +611,23 @@ export type Database = {
         | 'summarizing'
         | 'completed'
         | 'failed'
+      email_category:
+        | 'website_form'
+        | 'customer_booking'
+        | 'customer_inquiry'
+        | 'store_credit'
+        | 'purchase_order'
+        | 'vendor_ops'
+        | 'non_business'
+      email_sweep_status: 'running' | 'completed' | 'partial' | 'failed'
+      email_triage_status: 'task_created' | 'skipped' | 'promoted' | 'failed'
       request_type:
         | 'new_booking'
         | 'change_time'
         | 'change_therapist'
         | 'store_credit'
         | 'inquiry'
+        | 'purchase_order'
         | 'other'
       store_credit_status:
         | 'requested'
@@ -463,6 +646,8 @@ export type Database = {
         | 'kakaotalk'
         | 'store_credit'
         | 'walk_in'
+        | 'gmail'
+        | 'website_form'
         | 'other'
       task_status: 'open' | 'in_progress' | 'done'
     }
@@ -583,12 +768,24 @@ export const Constants = {
         'completed',
         'failed',
       ],
+      email_category: [
+        'website_form',
+        'customer_booking',
+        'customer_inquiry',
+        'store_credit',
+        'purchase_order',
+        'vendor_ops',
+        'non_business',
+      ],
+      email_sweep_status: ['running', 'completed', 'partial', 'failed'],
+      email_triage_status: ['task_created', 'skipped', 'promoted', 'failed'],
       request_type: [
         'new_booking',
         'change_time',
         'change_therapist',
         'store_credit',
         'inquiry',
+        'purchase_order',
         'other',
       ],
       store_credit_status: ['requested', 'onboarding', 'active', 'paused', 'depleted'],
@@ -604,6 +801,8 @@ export const Constants = {
         'kakaotalk',
         'store_credit',
         'walk_in',
+        'gmail',
+        'website_form',
         'other',
       ],
       task_status: ['open', 'in_progress', 'done'],
@@ -620,6 +819,9 @@ export type CustomerInsert = Database['public']['Tables']['customers']['Insert']
 export type CustomerUpdate = Database['public']['Tables']['customers']['Update']
 export type CallRecord = Database['public']['Tables']['call_records']['Row']
 export type CallRecordInsert = Database['public']['Tables']['call_records']['Insert']
+export type EmailRecord = Database['public']['Tables']['email_records']['Row']
+export type EmailRecordInsert = Database['public']['Tables']['email_records']['Insert']
+export type EmailSweepRun = Database['public']['Tables']['email_sweep_runs']['Row']
 export type StoreCreditAccount =
   Database['public']['Tables']['store_credit_accounts']['Row']
 export type StoreCreditTransaction =

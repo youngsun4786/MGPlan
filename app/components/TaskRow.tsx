@@ -16,6 +16,12 @@ import { ImageLightbox } from '~/components/ImageLightbox'
 export type TaskWithStaff = Task & {
   staff?: { display_name: string } | null
   customer?: { id: string; name: string } | null
+  email_record?: {
+    id: string
+    sender_email: string
+    subject: string
+    category: string
+  } | null
 }
 
 const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
@@ -56,9 +62,12 @@ export function TaskRow({ task, onStatusChange, onEdit }: TaskRowProps) {
   const updatedByLabel = task.staff?.display_name
     ? task.staff.display_name
     : task.last_updated_by === null
-      ? 'AI Phone Agent'
+      ? source === 'gmail' || source === 'website_form'
+        ? 'Gmail Sweep'
+        : 'AI Phone Agent'
       : 'Unknown'
 
+  const contactLabel = task.phone || task.email_record?.sender_email || '—'
   const summaryOrNotes = task.summary || task.notes || task.service || null
 
   return (
@@ -119,9 +128,9 @@ export function TaskRow({ task, onStatusChange, onEdit }: TaskRowProps) {
           </div>
         </div>
 
-        {/* Phone (strict tabular column) */}
+        {/* Phone or email contact (strict tabular column) */}
         <div className="col-span-2 lg:col-span-1 text-[13px] text-foreground/80 tabular-nums truncate">
-          {task.phone}
+          {contactLabel}
         </div>
 
         {/* Summary / Notes + Customer link */}

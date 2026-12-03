@@ -16,7 +16,9 @@ import { Route as AuthIndexRouteImport } from './routes/_auth/index'
 import { Route as AuthCallsRouteImport } from './routes/_auth/calls'
 import { Route as AuthCreditsRouteImport } from './routes/_auth/credits'
 import { Route as AuthCustomersRouteImport } from './routes/_auth/customers'
+import { Route as AuthEmailsRouteImport } from './routes/_auth/emails'
 import { Route as AuthCustomersCustomerIdRouteImport } from './routes/_auth/customers.$customerId'
+import { Route as ApiCronGmailSweepRouteImport } from './routes/api/cron/gmail-sweep'
 import { Route as ApiWebhooksCallsRouteImport } from './routes/api/webhooks/calls'
 
 const AuthRoute = AuthRouteImport.update({
@@ -53,10 +55,20 @@ const AuthCustomersRoute = AuthCustomersRouteImport.update({
   path: '/customers',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthEmailsRoute = AuthEmailsRouteImport.update({
+  id: '/emails',
+  path: '/emails',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthCustomersCustomerIdRoute = AuthCustomersCustomerIdRouteImport.update({
   id: '/$customerId',
   path: '/$customerId',
   getParentRoute: () => AuthCustomersRoute,
+} as any)
+const ApiCronGmailSweepRoute = ApiCronGmailSweepRouteImport.update({
+  id: '/api/cron/gmail-sweep',
+  path: '/api/cron/gmail-sweep',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiWebhooksCallsRoute = ApiWebhooksCallsRouteImport.update({
   id: '/api/webhooks/calls',
@@ -71,7 +83,9 @@ export interface FileRoutesByFullPath {
   '/calls': typeof AuthCallsRoute
   '/credits': typeof AuthCreditsRoute
   '/customers': typeof AuthCustomersRouteWithChildren
+  '/emails': typeof AuthEmailsRoute
   '/customers/$customerId': typeof AuthCustomersCustomerIdRoute
+  '/api/cron/gmail-sweep': typeof ApiCronGmailSweepRoute
   '/api/webhooks/calls': typeof ApiWebhooksCallsRoute
 }
 export interface FileRoutesByTo {
@@ -80,8 +94,10 @@ export interface FileRoutesByTo {
   '/calls': typeof AuthCallsRoute
   '/credits': typeof AuthCreditsRoute
   '/customers': typeof AuthCustomersRouteWithChildren
+  '/emails': typeof AuthEmailsRoute
   '/': typeof AuthIndexRoute
   '/customers/$customerId': typeof AuthCustomersCustomerIdRoute
+  '/api/cron/gmail-sweep': typeof ApiCronGmailSweepRoute
   '/api/webhooks/calls': typeof ApiWebhooksCallsRoute
 }
 export interface FileRoutesById {
@@ -92,8 +108,10 @@ export interface FileRoutesById {
   '/_auth/calls': typeof AuthCallsRoute
   '/_auth/credits': typeof AuthCreditsRoute
   '/_auth/customers': typeof AuthCustomersRouteWithChildren
+  '/_auth/emails': typeof AuthEmailsRoute
   '/_auth/': typeof AuthIndexRoute
   '/_auth/customers/$customerId': typeof AuthCustomersCustomerIdRoute
+  '/api/cron/gmail-sweep': typeof ApiCronGmailSweepRoute
   '/api/webhooks/calls': typeof ApiWebhooksCallsRoute
 }
 export interface FileRouteTypes {
@@ -105,7 +123,9 @@ export interface FileRouteTypes {
     | '/calls'
     | '/credits'
     | '/customers'
+    | '/emails'
     | '/customers/$customerId'
+    | '/api/cron/gmail-sweep'
     | '/api/webhooks/calls'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -114,8 +134,10 @@ export interface FileRouteTypes {
     | '/calls'
     | '/credits'
     | '/customers'
+    | '/emails'
     | '/'
     | '/customers/$customerId'
+    | '/api/cron/gmail-sweep'
     | '/api/webhooks/calls'
   id:
     | '__root__'
@@ -125,8 +147,10 @@ export interface FileRouteTypes {
     | '/_auth/calls'
     | '/_auth/credits'
     | '/_auth/customers'
+    | '/_auth/emails'
     | '/_auth/'
     | '/_auth/customers/$customerId'
+    | '/api/cron/gmail-sweep'
     | '/api/webhooks/calls'
   fileRoutesById: FileRoutesById
 }
@@ -134,6 +158,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
+  ApiCronGmailSweepRoute: typeof ApiCronGmailSweepRoute
   ApiWebhooksCallsRoute: typeof ApiWebhooksCallsRoute
 }
 
@@ -188,12 +213,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCustomersRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/emails': {
+      id: '/_auth/emails'
+      path: '/emails'
+      fullPath: '/emails'
+      preLoaderRoute: typeof AuthEmailsRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/customers/$customerId': {
       id: '/_auth/customers/$customerId'
       path: '/$customerId'
       fullPath: '/customers/$customerId'
       preLoaderRoute: typeof AuthCustomersCustomerIdRouteImport
       parentRoute: typeof AuthCustomersRoute
+    }
+    '/api/cron/gmail-sweep': {
+      id: '/api/cron/gmail-sweep'
+      path: '/api/cron/gmail-sweep'
+      fullPath: '/api/cron/gmail-sweep'
+      preLoaderRoute: typeof ApiCronGmailSweepRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/webhooks/calls': {
       id: '/api/webhooks/calls'
@@ -221,6 +260,7 @@ interface AuthRouteChildren {
   AuthCallsRoute: typeof AuthCallsRoute
   AuthCreditsRoute: typeof AuthCreditsRoute
   AuthCustomersRoute: typeof AuthCustomersRouteWithChildren
+  AuthEmailsRoute: typeof AuthEmailsRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
@@ -228,6 +268,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthCallsRoute: AuthCallsRoute,
   AuthCreditsRoute: AuthCreditsRoute,
   AuthCustomersRoute: AuthCustomersRouteWithChildren,
+  AuthEmailsRoute: AuthEmailsRoute,
   AuthIndexRoute: AuthIndexRoute,
 }
 
@@ -237,6 +278,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
+  ApiCronGmailSweepRoute: ApiCronGmailSweepRoute,
   ApiWebhooksCallsRoute: ApiWebhooksCallsRoute,
 }
 export const routeTree = rootRouteImport

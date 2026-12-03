@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, type ReactNode } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { Toaster } from 'sonner'
-import { LayoutList, Users, PhoneCall, Wallet } from 'lucide-react'
+import { LayoutList, Users, PhoneCall, Mail, Wallet } from 'lucide-react'
 import type { Staff } from '~/lib/database.types'
 import { UserMenu } from '~/components/UserMenu'
 import { OfflineBanner } from '~/components/OfflineBanner'
@@ -15,7 +15,7 @@ import { cn } from '~/lib/utils'
 const INSTALL_DISMISSED_KEY = 'maison-install-dismissed'
 
 interface NavItem {
-  to: '/' | '/customers' | '/calls' | '/credits'
+  to: '/' | '/customers' | '/calls' | '/emails' | '/credits'
   label: string
   shortLabel: string
   icon: typeof LayoutList
@@ -42,6 +42,13 @@ const NAV_ITEMS: NavItem[] = [
     shortLabel: 'Calls',
     icon: PhoneCall,
     matchPrefix: '/calls',
+  },
+  {
+    to: '/emails',
+    label: 'Email Sweeps',
+    shortLabel: 'Emails',
+    icon: Mail,
+    matchPrefix: '/emails',
   },
   {
     to: '/credits',
@@ -236,7 +243,7 @@ export function AppShell({ user, children }: AppShellProps) {
         className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-card border-t border-border px-2 py-1.5"
         aria-label="Mobile navigation"
       >
-        <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+        <div className="grid grid-cols-5 gap-1 max-w-md mx-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const active = isNavActive(item)

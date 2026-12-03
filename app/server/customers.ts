@@ -203,6 +203,102 @@ export async function findOrCreateCustomerByPhone(
   return null
 }
 
+/**
+ * Finds an existing CRM customer by normalized phone first, then by case-insensitive
+ * email address. Gently backfills missing email/phone on matched customers.
+ * Only creates a new customer when `allowCreate` is true (default true) and at least
+ * a phone or email is available.
+ */
+export async function findOrCreateCustomerByPhoneOrEmail(
+  supabase: SupabaseClient<Database>,
+  params: {
+    name: string
+    phone?: string | null
+    email?: string | null
+    createdBy?: string | null
+    allowCreate?: boolean
+  },
+): Promise<string | null> {
+  const allowCreate = params.allowCreate ?? true
+  const rawPhone = params.phone?.trim() || null
+  const phoneNormalized = rawPhone ? normalizePhone(rawPhone) : null
+  const normalizedEmail = params.email?.trim().toLowerCase() || null
+
+  // 1. Match by normalized phone (canonical CRM key)
+  if (phoneNormalized) {
+    const { data: byPhone } = await supabase
+      .from('customers')
+      .select('id, email')
+      .eq('phone_normalized', phoneNormalized)
+      .maybeSingle()
+
+    if (byPhone?.id) {
+      if (normalizedEmail && !byPhone.email) {
+        await supabase
+          .from('customers')
+          .update({ email: normalizedEmail })
+          .eq('id', byPhone.id)
+      }
+      return byPhone.id
+    }
+  }
+
+  // 2. Match by case-insensitive email
+  if (normalizedEmail) {
+    const { data: byEmail } = await supabase
+      .from('customers')
+      .select('id, phone, phone_normalized')
+      .ilike('email', normalizedEmail)
+      .limit(1)
+      .maybeSingle()
+
+    if (byEmail?.id) {
+      if (phoneNormalized && !byEmail.phone_normalized) {
+        await supabase
+          .from('customers')
+          .update({ phone: rawPhone, phone_normalized: phoneNormalized })
+          .eq('id', byEmail.id)
+      }
+      return byEmail.id
+    }
+  }
+
+  if (!allowCreate || (!phoneNormalized && !normalizedEmail)) {
+    return null
+  }
+
+  const trimmedName =
+    params.name.trim() || rawPhone || normalizedEmail || 'Email Customer'
+  const { data: created, error } = await supabase
+    .from('customers')
+    .insert({
+      name: trimmedName,
+      phone: rawPhone,
+      phone_normalized: phoneNormalized,
+      email: normalizedEmail,
+      identity_key: generateCustomerIdentityKey(trimmedName),
+      created_by: params.createdBy ?? null,
+    })
+    .select('id')
+    .single()
+
+  if (created?.id) {
+    return created.id
+  }
+
+  // Handle race condition on unique phone_normalized index
+  if (error?.code === '23505' && phoneNormalized) {
+    const { data: retried } = await supabase
+      .from('customers')
+      .select('id')
+      .eq('phone_normalized', phoneNormalized)
+      .maybeSingle()
+    return retried?.id ?? null
+  }
+
+  return null
+}
+
 // Fetch all customers with aggregated open tasks, calls, and CAD store credit balance
 export const fetchCustomers = createServerFn({ method: 'GET' }).handler(
   async (): Promise<CustomerSummary[]> => {
